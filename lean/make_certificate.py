@@ -33,7 +33,7 @@ inductive Cert : Nat → Nat → Nat → Nat → Prop
   | join {{n j k x y z : Nat}} : Cert n j x y → Cert j k y z → Cert n k x z
 end BrocardKernel
 """
-(out/'Base.lean').write_text(pre)
+(out/'Base.lean').write_text(pre,encoding='utf-8',newline='\n')
 def join(names):
  if len(names)==1:return names[0]
  m=len(names)//2
@@ -61,7 +61,7 @@ for b,lo in enumerate(range(8,1000000,1024*24)):
   body+=f"private theorem {name} : Cert {low} {high} {start} {f} :=\n  Cert.chunk {low} {high-low} {start} {f} {hex(word)} (by decide +kernel)\n"
  name=f"part{prefix}";parts.append(name)
  body+=f"theorem {name} : Cert {lo} {hi} {begin} {f} :=\n  {join(names)}\nend BrocardKernel\n"
- (out/f'Part{prefix}.lean').write_text(body)
+ (out/f'Part{prefix}.lean').write_text(body,encoding='utf-8',newline='\n')
  imports+=f"import BrocardKernel.Part{prefix}\n"
 (out/'Certificate.lean').write_text(imports+f"""
 namespace BrocardKernel
@@ -69,5 +69,5 @@ theorem complete : Cert 8 1000000 40320 {f} :=
   {join(parts)}
 #print axioms complete
 end BrocardKernel
-""")
+""",encoding='utf-8',newline='\n')
 print('Generated',len(parts),'parts; final residue',f,flush=True)

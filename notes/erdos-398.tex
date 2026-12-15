@@ -1,204 +1,789 @@
-% Place erdos-398.tex and erdos-398.bib together. Run:
-% pdflatex erdos-398
-% bibtex erdos-398
-% pdflatex erdos-398
-% pdflatex erdos-398
-\documentclass[10pt,a4paper,reqno]{amsart}
+% Compile in the directory containing erdos-398.tex and erdos-398.bib:
+% pdflatex erdos-398 && bibtex erdos-398 && pdflatex erdos-398 && pdflatex erdos-398
+\documentclass[11pt,a4paper,reqno]{amsart}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,amssymb}
-\usepackage[scaled=0.94,noupquote]{inconsolata}
-\usepackage[expansion=false]{microtype}
-\usepackage[hmargin=25mm,vmargin=22mm]{geometry}
+\usepackage{microtype}
+\usepackage{booktabs}
 \usepackage{xcolor}
-\definecolor{ink}{HTML}{174C61}
-\usepackage[colorlinks,allcolors=ink]{hyperref}
-\hypersetup{pdftitle={The Brocard--Ramanujan equation (Erd\H{o}s problem 398)},
-            pdfsubject={A Lean formalization. Private draft.}}
-\DeclareUnicodeCharacter{2203}{\kern.1em\ensuremath{\exists}\kern.1em}
-\newtheorem{theorem}{Theorem}
-\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
-\newcommand{\ind}{\mathbf{1}}
-\newcommand{\Zp}{\mathbb F_p}
-\newcommand{\oai}[2]{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/#1}{#2}}
-\raggedbottom
+\usepackage[hmargin=29mm,vmargin=27mm]{geometry}
+\usepackage{xurl}
+\definecolor{linkblue}{HTML}{1A3C6E}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,pdfencoding=auto]{hyperref}
+\hypersetup{
+  pdftitle={A Lean Proof of the Brocard--Ramanujan Conjecture},
+  pdfauthor={Florent Tariolle},
+  pdfsubject={Erd\H{o}s problem 398},
+  pdfkeywords={Brocard--Ramanujan problem, Erd\H{o}s problem 398, spectral height inequality, Lean 4, formal verification}}
 
-\title[The Brocard--Ramanujan equation]{\large The Brocard--Ramanujan equation (Erd\H{o}s \#398)}
-\date{Private draft, 15 December 2026}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\fpath}[1]{\nolinkurl{#1}}
+\newcommand{\ind}{\mathbf{1}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2194}{\ensuremath{\leftrightarrow}}
+\DeclareUnicodeCharacter{2228}{\ensuremath{\vee}}
+\newcommand{\Qbar}{\overline{\mathbb Q}}
+\newcommand{\Qpbar}{\overline{\mathbb Q}_p}
+\newcommand{\Cp}{\mathbb C_p}
+\newcommand{\oai}[2]{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/NumberTheory/Beal/#1}{#2}}
+\newcommand{\oairoot}[2]{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/#1}{#2}}
+\newcommand{\repo}[2]{\href{https://github.com/Tariolle/brocard-ramanujan/blob/main/#1}{#2}}
+
+\hyphenation{equiv-a-lent OpenAI}
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+\linespread{1.025}
+
+% Keep the title in mixed case and the byline visually quiet.
+\DeclareRobustCommand{\notetitle}{%
+  \LARGE A Lean Proof of the\\[.34em] Brocard--Ramanujan Conjecture}
+\DeclareRobustCommand{\notebyline}{%
+  \normalsize\scshape\href{https://tariolle.com/}{\color{black}Florent Tariolle}}
+\title{\notetitle}
+\author{\notebyline}
+\subjclass[2020]{11D61, 11Y50, 68V20}
+\keywords{Brocard--Ramanujan problem, Erd\H{o}s problem 398, spectral height inequality, Lean~4, formal verification}
 
 \begin{document}
-\begin{abstract}
-We describe a Lean proof that \(n!+1\) is a square precisely for \(n=4,5,7\).
-Applying a spectral height inequality of OpenAI to two consecutive factors of \(n!/4\)
-gives \(n<10^6\). A modular certificate checked by the Lean kernel excludes every
-index from \(8\) through \(999\,999\).
-\end{abstract}
-\maketitle
-\vspace{-1.15\baselineskip}
-\markboth{Erd\H{o}s problem \#398 \quad\textnormal{---}\quad Private draft}{The Brocard--Ramanujan equation}
 
-\begin{theorem}[Brocard--Ramanujan]\label{thm:main}
+\begin{abstract}
+We give an unconditional, machine-checked Lean~4 proof resolving the
+Brocard--Ramanujan problem (Erd\H{o}s problem~\#398): for
+\(n\in\mathbb N\), the integer \(n!+1\) is a square if and only if
+\(n\in\{4,5,7\}\). The proof applies a formalized degree-six cyclic
+spectral height inequality due to OpenAI twice, in opposite
+orientations, to the consecutive coprime factors of \(n!/4\). Summing
+both orientations removes any dependence on how prime powers distribute
+between the two factors and, without factoring \(m\), forces
+\(n<10^6\) via elementary primorial and binomial bounds. A modular
+certificate checked inside the Lean kernel excludes every \(n\) from
+\(8\) through \(999\,999\). The complete classification depends only on
+Lean's three standard axioms, with no \code{sorry}, no
+\code{native_decide} and no unformalized number-theoretic hypothesis.
+\end{abstract}
+
+\maketitle
+\pagestyle{plain}
+
+\section{Introduction}
+
+In 1876 and again in 1885, Brocard~\cite{brocard1876,brocard1885} asked
+for all integer solutions to the Diophantine equation
+\[
+  n! + 1 = m^2.
+\]
+Ramanujan independently posed the same question in
+1913~\cite{ramanujan1913}. Three solutions were known from the outset,
+namely \(4!+1=5^2\), \(5!+1=11^2\) and \(7!+1=71^2\). Erd\H{o}s and
+Graham~\cite[p.~77]{erdos-graham} note the conjecture that no further
+solutions exist (calling it ``almost certainly true''); the problem is
+cataloged as Problem~\#398 in Bloom's list~\cite{bloom398} and appears
+as an open target in Google DeepMind's \emph{Formal Conjectures}
+benchmark~\cite{formal-conjectures}.
+
+Overholt~\cite{overholt1993} showed that a weak form of Szpiro's
+conjecture (and hence the \(abc\) conjecture) implies that the equation
+has only finitely many solutions; D\k{a}browski~\cite{dabrowski1996}
+extended this conditional finiteness to \(n!+A=m^2\) for any fixed
+nonzero integer \(A\). On the computational side, Berndt and
+Galway~\cite{berndt-galway} verified that no additional solution exists
+with \(n<10^9\), and later quadratic-residue sieves pushed the search to
+\(n<10^{12}\)~\cite{matson2017} and \(n<10^{15}\)~\cite{epstein-glickman}.
+
+\begin{theorem}\label{thm:main}
 For \(n\in\mathbb N=\{0,1,\ldots\}\), the integer \(n!+1\) is a square
-if and only if \(n\in\{4,5,7\}\). The corresponding nonnegative square roots are \(5,11,71\), respectively.
+if and only if \(n\in\{4,5,7\}\).
 \end{theorem}
 
-\section{Consecutive factors and the upper bound}
+The corresponding nonnegative square roots are \(5\), \(11\) and \(71\),
+respectively.
 
-Consider \(n!+1=m^2\) with \(m\ge0\) as in~\cite[p.~77]{erdos-graham}. For \(n=0,1\) the left side is \(2\).
-For \(n\ge2\), \(n!\) is even and \(m\) is odd with \(m\ge3\).
-Put \(X=(m-1)/2\) and \(Y=(m+1)/2\). Then
+\subsection*{Strategy and new ingredients}
+Writing \(n!+1=m^2\) with \(n\ge 2\) and \(m>0\), the integer \(m\) is
+odd. Setting \(X=(m-1)/2\) and \(Y=(m+1)/2\) produces positive coprime
+integers satisfying
 \begin{equation}\label{eq:split}
-  \frac{n!}{4}=\frac{(m-1)(m+1)}{4}=X(X+1)=XY,\qquad
-  Y-X=1,\quad \gcd(X,Y)=1.
+  XY = n!/4,\qquad Y - X = 1,\qquad \gcd(X,Y) = 1.
 \end{equation}
-Each prime \(p\mid XY\) divides just one factor, with exponent \(k_p=v_p(n!)-2\,\ind_{p=2}\).
-Here \(\ind_E\) denotes the indicator of \(E\). We need no information about the prime factors of \(m\).
+Thus every prime \(p\mid XY\) divides exactly one of \(X,Y\), with
+multiplicity \(k_p = v_p(n!) - 2\,\ind_{p=2}\), and no factorization of
+\(m\) is needed.
 
-\subsection*{Spectral input}
-OpenAI's Lean theorem
-\oai{lean/OAI/NumberTheory/Beal/SpectralBound/Inequality.lean\#L19-L31}{\code{OAI.NumberTheory.Beal.Spectral.inequality}}~\cite{openai-math}
-bounds a sum of local contributions in terms of height. Applying
-\code{global_of_spectral} with \code{localBridge} gives its cyclic form.
-We specialize the degree-six construction to~\eqref{eq:split}.
+Our analytic input is the formalized degree-six cyclic spectral height
+inequality in OpenAI's Lean library~\cite{openai-math} (related to the
+preprints~\cite{openai-spectral,beal}). We emphasize two points. First,
+the proof invokes the cyclic specialization of the spectral inequality
+directly and does \emph{not} assume Beal's conjecture. Second, because
+OpenAI's spectral inequality is itself formalized in Lean~4, the final
+classification is verified unconditionally by the Lean kernel and does
+not rely on any unrefereed manuscript.
 
-Take \(n\ge15\). For each of \((u,v)=(X,Y),(-Y,-X)\), choose algebraic square roots
-\(x^2=u,\ y^2=v\). Set \(z=(y+x)/(y-x)\). Both \(y+x\) and \(y-x\) are algebraic units since their product is \(1\), and
+In OpenAI's application to Beal's conjecture, the summands are assumed
+to be powerful (in fact \(3\)-full or \(4\)-full), which excludes primes
+of small multiplicity. By contrast, a factorial contains many primes of
+multiplicity one (every prime in \((n/2,n]\)). Adapting the spectral
+machinery to~\eqref{eq:split} therefore requires three ingredients:
+\begin{enumerate}
+\item uniform two-sided \(p\)-adic jet estimates valid for all
+  multiplicities \(k_p\ge 1\) and at the primes \(2\) and \(3\)
+  (where the factor \(2\) in \(z\mp 1 = 2x/(y-x)\) or \(2y/(y-x)\)
+  cancels wild ramification at \(p=2\), while the cubic part of the
+  degree-six cover costs an explicit shift at \(p=3\));
+\item applying the resulting oriented bound twice, to \((X,Y)\) and
+  \((-Y,-X)\), and adding the two estimates so that every prime power
+  receives the same combined weight regardless of whether it divides
+  \(X\) or \(Y\);
+\item bounding the resulting linear prime costs by elementary primorial
+  and central-binomial inequalities to force \(n<10^6\), and ruling out
+  \(8\le n<10^6\) by a modular certificate verified inside the Lean
+  kernel without \code{native_decide}.
+\end{enumerate}
+
+The paper is organized as follows. Section~\ref{sec:spectral} states the
+formalized degree-six cyclic spectral inequality and derives the
+oriented height bound (Lemma~\ref{lem:oriented}).
+Section~\ref{sec:cutoff} combines both orientations to prove \(n<10^6\)
+(Lemma~\ref{lem:cutoff}). Section~\ref{sec:cert} describes the finite
+modular certificate and completes the proof of Theorem~\ref{thm:main}.
+Section~\ref{sec:formal} documents the Lean~4 formalization, axiom
+footprint and reproduction procedure.
+
+\section{An oriented height bound}\label{sec:spectral}
+
+\subsection*{Approximate derivations and the degree-six cyclic inequality}
+For each prime \(p\), equip the completed algebraic closure \(\Cp\) of
+\(\Qpbar\) with the absolute value normalized by \(|p|_p = p^{-1}\), and
+write \(v_p(x) = -\log|x|_p/\log p\) so that \(v_p(p)=1\). Following
+OpenAI's formalization (\oai{Jets.lean\#L14-L37}{\code{Jets.lean}}), an
+\emph{approximate derivation} at \(p\) is a map \(D:\Qpbar\to\Cp\)
+satisfying
 \[
-  z-1=\frac{2x}{y-x},\qquad z+1=\frac{2y}{y-x}.
+  |D(a+b)-Da-Db|_p \le \max\{|a|_p,|b|_p\}, \qquad
+  |D(ab)-a\,Db-b\,Da|_p \le |a|_p|b|_p
 \]
-At a prime dividing \(u\) or \(v\), respectively, these differences have valuation
-\(v_p(2)+k_p/2\), normalized by \(v_p(p)=1\). This allows the local estimate
-to include primes of multiplicity one.
+for all \(a,b\in\Qpbar\). For \(x\in\Qpbar\) and \(c,d\in\mathbb R\), we
+write \(\mathrm{JBound}_p(x;c,d)\) to mean that \(v_p(x)\ge c\) and
+\(v_p(Dx)\ge d\) for every approximate derivation \(D\) at \(p\), and
+\(\mathrm{JExact}_p(x;c,d)\) if in addition \(v_p(x)=c\).
 
-For each \(p\mid XY\) set \(k=k_p\) and take \(c_p=0.309\) if \(p\mid u\), \(c_p=0.155\) if \(p\mid v\).
-With natural logarithms, the specialization gives
-\begin{equation}\label{eq:gain}
-  \sum_{p\mid XY} g_p\log p\le\max\{(\log Y)/3,10\}+2.333,\qquad
-  g_p=\begin{cases}
-    -1/2,& k=1,\\
-    c_p(k-2-3\,\ind_{p=3}),& k\ge2.
+OpenAI's cyclic construction for the hexagonal shape (\(n=3\),
+associated to a primitive cube root of unity \(\omega\in\Qbar\) with
+\(\omega^2+\omega+1=0\)) applies to any inverse-stable finite set
+\(R\subset\Qbar\setminus\{0,1,-1\}\). In our degree-six specialization
+(Lemma~\ref{lem:oriented}), the set \(R=\{z,z^{-1}\}\) has
+cardinality~\(2\) (with \(z=(y+x)^2\in\mathbb Q(\sqrt{uv})\) quadratic
+over~\(\mathbb Q\)), so adjoining cube roots produces a degree-six
+configuration. The hexagonal shape carries two flag orbits indexed by
+\(s\in\{+,-\}\), with signs \(\varepsilon_+=+1\) (short flags) and
+\(\varepsilon_-=-1\) (long flags), log-weights
+\[
+  \sigma_+ = \tfrac14\log(4/3), \qquad \sigma_- = \tfrac14\log 12,
+\]
+and local structural parameters
+\[
+  \mathrm{wild}(p) = \ind_{p=3}, \qquad
+  \mathrm{vd}(p) = \tfrac12\ind_{p=3}, \qquad
+  \mathrm{vf}(p,+) = \tfrac12\ind_{p=3}, \qquad
+  \mathrm{vf}(p,-) = 0.
+\]
+The flag depth associated to valuation \(m\) is
+\begin{equation}\label{eq:depth}
+  \mathrm{depth}(p,s,m)
+  = m - \mathrm{wild}(p) + \mathrm{vd}(p) - 2\,\mathrm{vf}(p,s)
+  = \begin{cases}
+      m, & p\ne 3,\\
+      m - 3/2, & p=3,\ s=+,\\
+      m - 1/2, & p=3,\ s=-.
+    \end{cases}
+\end{equation}
+For spectral parameter \(q>1\) and jet parameters \(0\le d\le c\), the
+local score function is
+\[
+  \mathrm{score}(q,\sigma,c,d)
+  = \frac{2\bigl(e^{-\sigma/2}\sqrt{q}\,\sqrt{d(2c-d)} - c\bigr)}{q-1}.
+\]
+In particular, at \(q=4\) and \(c=d=h\ge 0\), setting \(t=e^{4\sigma}\)
+gives
+\begin{equation}\label{eq:score-diag}
+  \mathrm{score}(4,\sigma,h,h)
+  = 2\cdot\frac{2t^{-1/8}-1}{3}\,h.
+\end{equation}
+
+We say that a quadruple \((p,q,z,g_p)\) with \(z\in\Qpbar\) and
+\(g_p\in\mathbb R\) satisfies the \emph{hexagonal local condition}
+\(\mathcal L_p(q,z,g_p)\) if one of the following three clauses holds
+(\oai{Cyclic/Local.lean\#L40-L55}{\code{Cyclic/Local.lean}}):
+\begin{itemize}
+\item \emph{(Inactive)} \(\mathrm{JExact}_p(z;m,m-D)\) holds for some
+  \(m\in\mathbb R\) and \(D\ge 0\), with
+  \(g_p \le \min\{-\mathrm{vd}(p),\,\mathrm{vd}(p)-\mathrm{wild}(p)-D+|m|/3\}\).
+\item \emph{(Active)} For some \(s\in\{+,-\}\), \(\mathrm{JBound}_p(z-\varepsilon_s;m,m-1)\)
+  holds with \(\mathrm{vd}(p) < m - \mathrm{wild}(p)\), and there exist
+  \(0\le d\le c\) with \(c\le\mathrm{depth}(p,s,m)\) and
+  \(d\le\mathrm{depth}(p,s,m)-1\) such that
+  \(g_p \le 2\,\mathrm{vf}(p,s) + \mathrm{score}(q,\sigma_s,c,d)\).
+\item \emph{(Light)} For some \(s\in\{+,-\}\), \(\mathrm{JBound}_p(z-\varepsilon_s;m,m-1)\)
+  holds with \(\mathrm{vd}(p) < m - \mathrm{wild}(p)\) and
+  \(g_p \le 2\,\mathrm{vf}(p,s) + \min\{0,\,\mathrm{depth}(p,s,m)-1\}\).
+\end{itemize}
+
+The global input from OpenAI's library is the following formalized
+theorem, obtained by composing
+\oai{SpectralBound/Inequality.lean\#L19-L31}{\code{Spectral.inequality}},
+\oai{Cyclic/Bridge.lean}{\code{global_of_spectral}} and
+\oai{Cyclic/LocalEstimate.lean}{\code{localBridge}} (see
+\oai{Cyclic/Global.lean\#L38-L59}{\code{Cyclic/Global.lean}} for the
+full multi-point signature).
+
+\begin{proposition}[OpenAI~\cite{openai-math}]\label{prop:oai}
+Let \(\omega\in\Qbar\) satisfy \(\omega^2+\omega+1=0\), let
+\(a,b\in\Qbar\) with \(b\ne 0\), and put \(z=a/b\). Suppose
+\(R\subset\Qbar\setminus\{0,1,-1\}\) is a finite set containing \(z\)
+that is inverse-stable with respect to \(\omega\): for every
+\(r\in R\) and every ring homomorphism \(\tau:\Qbar\to\Qbar\), one has
+\(\tau(r)\in R\) if \(\tau(\omega)=\omega\) and \(\tau(r)^{-1}\in R\)
+if \(\tau(\omega)\ne\omega\). Let \(q>1\) and \(A\in\mathbb R\), and
+let \(g,\mathrm{cap}\) be finitely supported real functions on the
+primes such that:
+\begin{enumerate}
+\item For every embedding \(\tau:\Qbar\hookrightarrow\mathbb C\),
+  \(\log\bigl(|\tau(a)|^{2/3}+|\tau(b)|^{2/3}\bigr)\le A\).
+\item For every prime \(p\) and embedding
+  \(\tau:\Qbar\hookrightarrow\Qpbar\), set
+  \(\mu_p(\tau)=\tfrac23\min\{v_p(\tau(a)),\,v_p(\tau(b))\}\). Then
+  \(\mu_p(\tau)\le\mathrm{cap}(p)\), and there exists \(d_p\in\mathbb R\)
+  satisfying \(\mathcal L_p(q,\tau(z),d_p)\) and
+  \(g(p)\le d_p+\mu_p(\tau)\).
+\item \(9 + \sum_p \mathrm{cap}(p)\log p \le A\).
+\end{enumerate}
+Then
+\[
+  \sum_p g(p)\log p
+  \le A + \tfrac12\log 3
+      + \max\bigl\{0,\,\log(\tfrac32|R|) + \mathrm{budget}(q)\bigr\},
+\]
+where
+\(\mathrm{budget}(q) = 2\log q + 2\bigl(\tfrac{q}{q-1}\log q - \log(q-1)\bigr) - 4.83\).
+\end{proposition}
+
+\subsection*{The oriented Brocard height bound}
+We now specialize Proposition~\ref{prop:oai} to coprime consecutive
+integers without any powerfulness hypothesis.
+
+\begin{lemma}[Oriented height bound]\label{lem:oriented}
+Let \(u,v\in\mathbb Z\setminus\{0\}\) be coprime integers such that
+\(v-u=1\), \(2\mid uv\) and \(v_3(uv)\ge 5\). Set
+\(H=\log\max\{|u|,|v|\}\) and \(k_p=v_p(uv)\). For each prime
+\(p\mid uv\), define
+\[
+  c_p^{(u,v)} = \begin{cases}
+    0.309, & p\mid u,\\
+    0.155, & p\mid v,
   \end{cases}
-\end{equation}
-At each complex embedding \(|y+x|+|y-x|=2\sqrt Y\), so concavity gives
-\(|y+x|^{2/3}+|y-x|^{2/3}\le2Y^{1/3}\). This yields \((\log Y)/3\).
-The constant terms in the comparison, including \(\log 2\), total at most \(2.333\).
-
-For \(k\ge2\), choose \(h=(k-2-3\,\ind_{p=3})/2\ge0\), using \(k_3\ge5\).
-At parameter \(4\) the local estimate allows \(2h(2t^{-1/8}-1)/3\), with
-\(t=4/3\) for \(p\mid u\) and \(t=12\) for \(p\mid v\).
-Rounding \((2t^{-1/8}-1)/3\) down gives the two rates in~\eqref{eq:gain}.
-
-\subsection*{Summing the two orders}
-Swapping the factors interchanges the rates, whose sum is \(0.464\).
-The coefficient of \(\log p\) in the sum of the two left sides is therefore
-\[
-  0.464(k-2)-0.536\,\ind_{k=1}-1.392\,\ind_{p=3}.
+  \qquad
+  g_p^{(u,v)} = \begin{cases}
+    -1/2, & k_p=1,\\
+    c_p^{(u,v)}(k_p-2-3\,\ind_{p=3}), & k_p\ge 2.
+  \end{cases}
 \]
-This equals \(-1\) for \(k=1\). Put \(L=\log(XY)\), \(P=\prod_{p\le n}p\)
-over primes and \(B=(n+1)\binom{n}{\lfloor n/2\rfloor}\).
-Every prime divisor of \(XY\) divides \(P\). If \(k=1\), then \(p>n/2\), since
-each prime up to \(n/2\) occurs twice or more even after division by \(4\).
-Such \(p\) divides the central binomial coefficient unless \(2p=n+1\), in which
-case it divides \(n+1\). Thus the product of primes with \(k=1\) divides \(B\).
-Adding~\eqref{eq:gain} for both orders yields
+Then
+\begin{equation}\label{eq:gain}
+  \sum_{p\mid uv} g_p^{(u,v)}\log p \le \max\{H/3,10\} + 2.333.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Choose \(x,y\in\Qbar\) with \(x^2=u\) and \(y^2=v\), and put
+\(a=y+x\), \(b=y-x\), and \(z=a/b=(y+x)/(y-x)\). Since
+\(ab=y^2-x^2=v-u=1\), both \(a\) and \(b\) are algebraic units, and
+\[
+  z - 1 = \frac{2x}{y-x}, \qquad z + 1 = \frac{2y}{y-x}.
+\]
+Because \(u,v\ne 0\) and \(v-u=1\), we have \(x,y\ne 0\), so
+\(z\ne z^{-1}\) (otherwise \((y+x)^2=(y-x)^2\), giving \(xy=0\)).
+Every endomorphism \(\tau:\Qbar\to\Qbar\) sends \((x,y)\) to
+\((\pm x,\pm y)\), hence sends \(z\) to \(z\) or \(z^{-1}\). Therefore
+\(R=\{z,z^{-1}\}\) has cardinality \(|R|=2\), is inverse-stable with
+respect to any primitive cube root of unity \(\omega\), and avoids
+\(\{0,1,-1\}\) (since \(r^{-1}\ne r\) for \(r\in R\)).
+
+\emph{Uniform two-sided jets.}
+Fix a prime \(p\) and an embedding \(\tau:\Qbar\hookrightarrow\Qpbar\);
+we omit \(\tau\) from notation. Let \(w_p = \ind_{p=2} = v_p(2)\). Any
+nonzero integer \(U\) satisfies \(\mathrm{JExact}_p(U;v_p(U),v_p(U)-1)\).
+Extracting a square root adds a wild ramification loss of \(w_p\) to the
+derivative bound (lemma \code{weakRoot} in \code{lean/LowJets.lean}),
+yielding
+\[
+  \mathrm{JExact}_p\bigl(x;\,\tfrac12 v_p(u),\,\tfrac12 v_p(u)-1-w_p\bigr),
+  \qquad
+  \mathrm{JExact}_p\bigl(y;\,\tfrac12 v_p(v),\,\tfrac12 v_p(v)-1-w_p\bigr).
+\]
+In particular, both \(x\) and \(y\) satisfy
+\(\mathrm{JBound}_p(\cdot;0,-1-w_p)\), so \(a=y+x\) and \(b=y-x\)
+satisfy \(v_p(a)\ge 0\) and \(v_p(b)\ge 0\). Since \(ab=1\), both are
+\(p\)-adic units: \(v_p(a)=v_p(b)=0\), hence \(\mu_p(\tau)=0\), and
+\(\mathrm{JExact}_p(b;0,-1-w_p)\).
+
+The key simplification at \(p=2\) is that multiplying by \(2\) increases
+both the valuation and the derivative bound by \(v_p(2)=w_p\), which
+cancels the wild shift \(-w_p\) in \(x\) and \(b\) (\code{weakTwoDiv}
+and \code{jets} in \code{lean/LowJets.lean}). Dividing \(2x\) and \(2y\)
+by the unit \(b=y-x\) therefore gives, uniformly for every prime \(p\)
+(including \(p=2\) and multiplicity \(1\)),
+\begin{equation}\label{eq:jets}
+  \mathrm{JBound}_p\bigl(z-1;\,\tfrac12 v_p(u),\,\tfrac12 v_p(u)-1\bigr),
+  \qquad
+  \mathrm{JBound}_p\bigl(z+1;\,\tfrac12 v_p(v),\,\tfrac12 v_p(v)-1\bigr).
+\end{equation}
+
+\emph{Local verification.}
+We extend \(g^{(u,v)}\) by setting \(g_p^{(u,v)}=0\) for \(p\nmid uv\),
+and take \(\mathrm{cap}\equiv 0\) and \(q=4\). Since \(\gcd(u,v)=1\),
+every prime \(p\) falls into one of the four cases summarized in
+Table~\ref{tab:local}.
+
+\begin{table}[ht]
+\centering
+\caption{Local clauses of \(\mathcal L_p(4,z,g_p^{(u,v)})\) used in Lemma~\ref{lem:oriented}.}
+\label{tab:local}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Case & Clause & Parameter \(h\) & Contribution \(g_p^{(u,v)}\) \\
+\midrule
+\(p\nmid uv\) (\(p\ne 2,3\)) & Inactive (\(m=D=0\)) & --- & \(0\) \\
+\(k_p=1\) (\(p\ne 3\)) & Light (\(m=1/2\)) & --- & \(-1/2\) \\
+\(p\ne 3\), \(k_p\ge 2\) & Active (\(c=d=h\)) & \((k_p-2)/2\) & \(c_p^{(u,v)}(k_p-2)\) \\
+\(p=3\), \(k_3\ge 5\) & Active (\(c=d=h\)) & \((k_3-5)/2\) & \(c_3^{(u,v)}(k_3-5)\) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item If \(p\nmid uv\), then \(p\ne 2\) and \(p\ne 3\) by hypothesis,
+  so \(x\) and \(y\) are unramified square roots of \(p\)-adic units:
+  \(\mathrm{JExact}_p(x;0,0)\) and \(\mathrm{JExact}_p(y;0,0)\), hence
+  \(\mathrm{JExact}_p(z;0,0)\). Since \(\mathrm{vd}(p)=\mathrm{wild}(p)=0\),
+  the inactive clause with \(m=D=0\) allows \(g_p^{(u,v)}=0\).
+\item If \(p\mid uv\), set \(s=+\) when \(p\mid u\) and \(s=-\) when
+  \(p\mid v\), so~\eqref{eq:jets} gives
+  \(\mathrm{JBound}_p(z-\varepsilon_s;k_p/2,k_p/2-1)\). Note that
+  \(\mathrm{vd}(p) < k_p/2 - \mathrm{wild}(p)\) holds whenever
+  \(k_p\ge 1\) for \(p\ne 3\) and whenever \(k_3\ge 5\) for \(p=3\)
+  (since \(1/2 < 5/2 - 1\)).
+\item When \(k_p=1\), we have \(p\ne 3\) (as \(k_3\ge 5\)), so
+  \(\mathrm{depth}(p,s,1/2)=1/2\) and \(\mathrm{vf}(p,s)=0\). The light
+  clause permits \(g_p^{(u,v)} = \min\{0,1/2-1\} = -1/2\).
+\item When \(k_p\ge 2\), we apply the active clause with \(c=d=h\ge 0\),
+  requiring \(h\le\mathrm{depth}(p,s,k_p/2)-1\). By~\eqref{eq:depth},
+  this holds for \(h=(k_p-2)/2\) when \(p\ne 3\); at \(p=3\), the bound
+  \(\mathrm{depth}(3,s,k_3/2)-1\) equals \((k_3-5)/2\) for \(s=+\) and
+  \((k_3-3)/2\) for \(s=-\), so the uniform choice \(h=(k_3-5)/2\ge 0\)
+  is valid in both orientations. By~\eqref{eq:score-diag}, with
+  \(t_+=4/3\) and \(t_-=12\),
+  \[
+    \frac{2(4/3)^{-1/8}-1}{3} = 0.309785\ldots \ge 0.309, \qquad
+    \frac{2\cdot 12^{-1/8}-1}{3} = 0.155331\ldots \ge 0.155.
+  \]
+  Since \(\mathrm{vf}(p,s)\ge 0\), we obtain
+  \(2\,\mathrm{vf}(p,s) + \mathrm{score}(4,\sigma_s,h,h) \ge 2 c_p^{(u,v)} h = g_p^{(u,v)}\).
+\end{itemize}
+
+\emph{Archimedean bound and global constants.}
+Since \(u,v\in\mathbb Z\setminus\{0\}\) and \(v-u=1\), the integers
+\(u\) and \(v\) have the same sign. At any complex embedding
+\(\tau:\Qbar\hookrightarrow\mathbb C\), the square roots \(\tau(x)\) and
+\(\tau(y)\) are therefore either both real (when \(u,v>0\)) or both
+purely imaginary (when \(u,v<0\)), so
+\[
+  |\tau(y)+\tau(x)| + |\tau(y)-\tau(x)|
+  = 2\max\{|\tau(x)|,|\tau(y)|\}
+  = 2\sqrt{\max\{|u|,|v|\}} = 2e^{H/2}.
+\]
+By concavity of \(r\mapsto r^{2/3}\) on \([0,\infty)\),
+\[
+  |\tau(a)|^{2/3} + |\tau(b)|^{2/3}
+  \le 2\left(\frac{|\tau(a)|+|\tau(b)|}{2}\right)^{2/3}
+  = 2e^{H/3},
+\]
+and hence
+\(\log\bigl(|\tau(a)|^{2/3}+|\tau(b)|^{2/3}\bigr) \le \log 2 + H/3 \le A\),
+where \(A = \log 2 + \max\{H/3,10\}\). Because \(\mathrm{cap}\equiv 0\),
+the floor \(10\) directly guarantees the threshold condition
+\(9 \le \log 2 + 10 \le A\).
+
+Applying Proposition~\ref{prop:oai} with \(q=4\) and \(|R|=2\) (so
+\(\tfrac32|R|=3\)) gives
+\[
+  \sum_{p\mid uv} g_p^{(u,v)}\log p
+  \le \max\{H/3,10\} + \log 2 + \tfrac12\log 3
+      + \max\bigl\{0,\,\log 3 + \mathrm{budget}(4)\bigr\}.
+\]
+Numerically, \(\mathrm{budget}(4) = \tfrac{14}{3}\log 4 - 2\log 3 - 4.83 = -0.55785\ldots\),
+so the constant term on the right equals \(1.78321\ldots \le 2.333\).
+To obtain the bound \(2.333\) directly, \code{lean/HeightBridge.lean}
+reuses OpenAI's lemma
+\oai{Cyclic/DegreeSixBound.lean\#L307-L310}{\code{overhead}}, which
+includes an extra \(\tfrac12\log 3\) term unneeded here (totaling
+\(2.33252\ldots\le 2.333\)), yielding~\eqref{eq:gain}.
+\end{proof}
+
+\section{The factorial cutoff}\label{sec:cutoff}
+
+The point of applying Lemma~\ref{lem:oriented} in both orientations is
+that their sum does not depend on which factor contains each prime
+power.
+
+\begin{lemma}\label{lem:cutoff}
+If \(n,m\in\mathbb N\) satisfy \(n!+1=m^2\), then \(n<10^6\).
+\end{lemma}
+
+\begin{proof}
+If \(n<15\), there is nothing to prove. Suppose \(n\ge 15\) and
+\(n!+1=m^2\) with \(m\in\mathbb N\); since \(n!+1>0\), we automatically
+have \(m>0\). As in~\eqref{eq:split},
+the integers \(X=(m-1)/2\) and \(Y=(m+1)/2\) are positive and coprime,
+with \(XY=n!/4\) and \(Y-X=1\). For every prime \(p\), set
+\(k_p=v_p(XY)=v_p(n!)-2\,\ind_{p=2}\). Since \(n\ge 15\), we have
+\(v_2(n!)\ge 4\) and \(v_3(n!)\ge\lfloor n/3\rfloor\ge 5\), so
+\(k_2\ge 2\) and \(k_3\ge 5\).
+
+Both \((u,v)=(X,Y)\) and \((u,v)=(-Y,-X)\) satisfy the hypotheses of
+Lemma~\ref{lem:oriented}, with the same height
+\(H=\log\max\{|u|,|v|\}=\log Y\). For each prime \(p\mid XY\), one
+orientation has \(p\mid u\) and the other has \(p\mid v\), so
+\(c_p^{(X,Y)}+c_p^{(-Y,-X)} = 0.309 + 0.155 = 0.464\). Adding the two
+instances of~\eqref{eq:gain} gives, on the left-hand side, the
+coefficient
+\[
+  g_p^{(X,Y)} + g_p^{(-Y,-X)}
+  = 0.464(k_p-2) - 0.536\,\ind_{k_p=1} - 1.392\,\ind_{p=3}
+\]
+of \(\log p\). Indeed, for \(k_p\ge 2\) this equals
+\(0.464(k_p-2-3\,\ind_{p=3})\); for \(k_p=1\), we necessarily have
+\(p\ne 3\) (as \(k_3\ge 5\)), so the expression equals
+\(0.464(-1)-0.536 = -1 = (-1/2)+(-1/2)\).
+
+To bound the negative terms, set
+\[
+  L = \log(XY), \qquad
+  P = \prod_{p\le n} p, \qquad
+  B = (n+1)\binom{n}{\lfloor n/2\rfloor},
+\]
+where the product runs over primes. Every prime \(p\mid XY\) satisfies
+\(p\le n\), hence divides \(P\). If \(k_p=1\), then \(p\ne 2\) (as
+\(k_2\ge 2\)) and \(p>n/2\), since every prime up to \(n/2\) divides
+\(n!\) at least twice. Such a prime \(p\) divides
+\(\binom{n}{\lfloor n/2\rfloor}\) unless \(2p=n+1\), in which case it
+divides \(n+1\); thus the product of all primes with \(k_p=1\) divides
+\(B\). Since \(\sum_{p\mid XY} k_p\log p = L\),
+\(\sum_{p\mid XY}\log p \le \log P\) and
+\(\sum_{k_p=1}\log p \le \log B\), the summed estimate implies
 \begin{equation}\label{eq:bound}
-  0.464L\le 2\bigl(\max\{(\log Y)/3,10\}+2.333\bigr)
-        +0.928\log P+0.536\log B+1.392\log 3.
+  0.464L \le \max\{\tfrac23\log Y,20\} + 4.666
+           + 0.928\log P + 0.536\log B + 1.392\log 3.
 \end{equation}
-The bound \(P\le4^n\) follows by induction. For \(n=2r+1\), the primes in
-\((r+1,n]\) divide \(\binom nr\le2^{2r}\), and even \(n>2\) adds no prime.
-Also \(B\le(n+1)2^n\). Hence \(\log P\le1.388n\) and \(\log B\le0.695n+14\).
 
-Suppose \(n\ge10^6\). By integration, \(\log(n!)\ge n(\log n-1)\), so~\eqref{eq:split} gives
-\(L\ge12.8n-3\). Since \(Y\le2X\), we have \(2\log Y\le L+1\).
-Bounding the maximum in~\eqref{eq:bound} by \(10+(\log Y)/3\) and subtracting \(L/3\) yields
+The key comparison is between \(0.464L\) on the left and the height
+term on the right, which grows like \(L/3\). The remaining terms grow
+at most linearly in \(n\), whereas \(L\) grows like \(n\log n\).
+
+By Erd\H{o}s's elementary induction (formalized in Mathlib as
+\code{primorial_le_four_pow}), \(P\le 4^n\): for odd \(n=2r+1\), every
+prime in \((r+1,n]\) divides \(\binom{2r+1}{r}\le 2^{2r}=4^r\) (since
+the two equal central binomial coefficients satisfy
+\(2\binom{2r+1}{r}\le 2^{2r+1}\)), while even \(n>2\) contributes no new
+prime. Likewise \(B\le (n+1)2^n\). Using \(\log 2 < 0.694\),
+\(\log(10^6) < 14\), and the concavity inequality
+\(\log(n+1)\le \log(10^6) + (n+1)/10^6 - 1\), we obtain
 \[
-  1.672n-1 < \bigl(0.464-\tfrac13\bigr)L < 1.661n+36,
+  \log P \le 1.388n, \qquad
+  \log B \le 0.694n + 14 + \frac{n+1}{10^6} - 1 \le 0.695n + 14.
 \]
-which is impossible for \(n\ge10^6\). Hence \(n<10^6\).
 
-\newpage
-\section{The finite certificate}
+Assume now for contradiction that \(n\ge 10^6\). Integrating \(\log x\)
+gives \(\log(n!)\ge n(\log n - 1)\). Together with
+\(\log n\ge\log(10^6)>13.8\) and \(\log 4<3\), equation~\eqref{eq:split}
+yields \(L = \log(n!) - \log 4 \ge 12.8n - 3\). Since \(1\le X<Y=X+1\le 2X\),
+we have \(\log Y \le \log X + \log 2 < \log X + 1\), so
+\(2\log Y \le L + 1\). Bounding the maximum in~\eqref{eq:bound} by
+\(20 + \tfrac23\log Y \le 20 + \tfrac13(L+1)\) and subtracting \(L/3\)
+from both sides yields
+\begin{align*}
+  (0.464-\tfrac13)L &\ge (0.464-\tfrac13)(12.8n-3)
+                     = 1.67253\ldots\,n - 0.392 > 1.672n - 1,\\
+  (0.464-\tfrac13)L &\le 20 + \tfrac13 + 4.666
+                     + \bigl(0.928(1.388) + 0.536(0.695)\bigr)n
+                     + 0.536(14) + 1.392\log 3\\
+                    &< 1.66059n + 35.29 < 1.661n + 36,
+\end{align*}
+where the last line holds even with the crude bound \(\log 3\le 2\).
+Combining the two displays gives \(1.672n - 1 < 1.661n + 36\), hence
+\(n < 3364\), contradicting \(n\ge 10^6\). Therefore \(n<10^6\).
+\end{proof}
 
-For each \(8\le n<10^6\) the certificate gives a prime \(p\) and an integer \(a\) such that
+\begin{remark}
+With the elementary bounds \(\log P\le 1.388n\) and
+\(\log B\le 0.695n+14\), the dominant slopes cross when
+\((0.464-\tfrac13)(\log n-1) > 1.66059\), i.e., for
+\(n\gtrsim 9\times 10^5\). Thus \(10^6\) is the natural threshold for
+this route; sharper Chebyshev estimates (such as Rosser--Schoenfeld
+bounds) would lower the cutoff, but are unnecessary because the finite
+certificate up to \(10^6\) is inexpensive to generate and verify.
+\end{remark}
+
+\section{The finite certificate and completion of the proof}\label{sec:cert}
+
+To rule out all \(8\le n<10^6\) inside Lean without trusting any
+external program or compiler evaluation, we use a modular quadratic-residue
+certificate. For each index \(n\in[8,10^6)\), the certificate supplies a
+prime \(p\) and an integer \(a\) satisfying
 \begin{equation}\label{eq:witness}
-   p\equiv3\pmod4,\qquad 0<a<p,\qquad n!+1+a^2\equiv0\pmod p.
+  p \equiv 3 \pmod 4, \qquad
+  0 < a < p, \qquad
+  n! + 1 + a^2 \equiv 0 \pmod p.
 \end{equation}
-If \(n!+1=m^2\), then \(a\ne0\) in \(\Zp\) allows division by \(a^2\), giving
-\((m/a)^2=-1\). Raising both sides to the odd power \((p-1)/2\) gives
-\(1=-1\) in \(\Zp\) by Fermat's little theorem, a contradiction.
-For example, the first witness is \(p=1\,000\,039,\ a=231\,078\), since
+In terms of the Legendre symbol,~\eqref{eq:witness} certifies that
+\(\bigl(\tfrac{-(n!+1)}{p}\bigr)=1\), hence
+\(\bigl(\tfrac{n!+1}{p}\bigr)=-1\), so \(n!+1\) cannot be a square.
+Equivalently (matching the proof in \code{lean/KernelSound.lean}), if
+\(n!+1=m^2\), then \((m/a)^2=-1\) in \(\mathbb F_p\); raising both
+sides to the odd exponent \((p-1)/2\) gives \(1=-1\) by Fermat's little
+theorem, a contradiction since \(p>2\). For example, the witness for
+\(n=8\) uses \(p=1\,000\,039\) and \(a=231\,078\), which satisfies
 \[
-  8!+1+231\,078^2=53\,395\cdot1\,000\,039.
+  8! + 1 + 231\,078^2 = 53\,395 \cdot 1\,000\,039.
 \]
 
-Each 25-bit entry uses five bits to select one of 32 primes and twenty to encode \(a\).
-Let \(M\) be the product of the primes. Starting at \(r_8=8!\), the checker computes
-\(r_{n+1}=(n+1)r_n\bmod M\). By induction, \(r_n\equiv n!\pmod p\) for every listed prime.
-The kernel checks the prime table, every witness and every transition with
-\code{decide +kernel}. Adjacent blocks must agree on their shared residue.
-Joining the blocks covers all \(999\,992\) indices. The Python generator need not be trusted.
-
-Finally, for \(n=0,1,2,3,6\), the values of \(n!+1\) are \(2,2,3,7,721\), respectively.
-The first four lie strictly between successive squares, and \(26^2<721<27^2\).
-The three remaining values give
+\subsection*{Table design and kernel verification}
+Fix the table of the \(32\) smallest primes \(p\equiv 3\pmod 4\)
+exceeding \(10^6\), ranging from \(1\,000\,003\) to \(1\,000\,919\)
+(the prime \(1\,000\,039\) above is the second entry). Every listed
+prime is strictly smaller than \(2^{20}=1\,048\,576\) and greater than
+every \(n<10^6\). For a given \(n\) and candidate prime \(p\) in the
+table, the generator \code{lean/make_certificate.py} computes
 \[
-  4!+1=25=5^2,\qquad 5!+1=121=11^2,\qquad 7!+1=5041=71^2.
+  a \equiv (-n!-1)^{(p+1)/4} \pmod p
 \]
-This completes the proof of Theorem~\ref{thm:main}.\hfill\(\square\)
+and keeps the first prime for which \(a\ne 0\) and
+\(n!+1+a^2\equiv 0\pmod p\). Heuristically, each prime fails with
+probability \(1/2\), so all \(32\) primes fail simultaneously with
+probability about \(2^{-32}\) per index; in fact the table succeeds for
+every \(8\le n<10^6\).
 
-\section{Formal statement and verification}
+Each witness is packed into a \(25\)-bit integer: the low \(5\) bits
+index one of the \(32\) primes and the next \(20\) bits encode \(a\).
+Let \(M\approx 10^{192}\) be the product of the \(32\) primes. Starting
+from \(r_8 = 8!\), the kernel checker advances the shared factorial
+residue by \(r_{n+1} = (n+1)r_n \bmod M\), so \(r_n\equiv n!\pmod p\)
+for every prime \(p\) in the table simultaneously. The \(999\,992\)
+indices from \(8\) through \(999\,999\) are partitioned into \(977\)
+blocks of at most \(1024\) indices, grouped \(24\) blocks per file into
+\(41\) generated data files (together with \code{Base.lean} and
+\code{Certificate.lean}, giving \(43\) generated modules).
 
-The exact signature of \code{Erdos398.erdos_398} in \code{Erdos398Statement.lean} is
-\begin{small}
+Inside Lean, every block predicate and the primality/congruence checks
+for all \(32\) primes are discharged by kernel reduction
+(\code{decide +kernel}). A binary tree of \code{Cert.join} constructors
+combines adjacent blocks only when their boundary residues modulo \(M\)
+agree, yielding a term
+\mbox{\code{BrocardKernel.complete}} of type
+\mbox{\code{Cert 8 1000000 40320}}~\(r_{10^6}\),
+which depends on \emph{no axioms at all}. Because the kernel checks the
+prime table, every witness, every residue transition and every boundary
+join, the Python generator is completely outside the trusted computing
+base.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Suppose \(n!+1=m^2\) with \(n,m\in\mathbb N\). By
+Lemma~\ref{lem:cutoff}, we have \(n<10^6\). The modular certificate
+above excludes every integer \(8\le n<10^6\). For \(0\le n\le 7\), the
+values of \(n!+1\) are
+\[
+  2,\quad 2,\quad 3,\quad 7,\quad 25=5^2,\quad 121=11^2,\quad 721,\quad 5041=71^2.
+\]
+Since \(2,3,7\) are not squares and \(26^2=676<721<729=27^2\), the
+solutions are precisely \(n\in\{4,5,7\}\).
+\end{proof}
+
+\section{Formalization and verification}\label{sec:formal}
+
+\subsection*{Formal statements}
+The Lean~4 formalization is available in the
+repository~\cite{tariolle-repo}. The module \code{lean/Erdos398Pure.lean}
+proves three equivalent formulations of Theorem~\ref{thm:main}:
+\begin{quote}\small\microtypesetup{expansion=false}
+\begin{verbatim}
+theorem erdos_398 (n : ℕ) :
+    (∃ m : ℕ, n.factorial + 1 = m^2) ↔ n = 4 ∨ n = 5 ∨ n = 7
+theorem erdos_398_isSquare (n : ℕ) :
+    IsSquare (n.factorial + 1) ↔ n = 4 ∨ n = 5 ∨ n = 7
+theorem erdos_398_set : {n : ℕ | IsSquare (n.factorial + 1)} = {4,5,7}
+\end{verbatim}
+\end{quote}
+In addition, \code{lean/Erdos398Statement.lean} wraps \code{erdos_398}
+to match the exact target signature of Google DeepMind's \emph{Formal
+Conjectures}~\cite{formal-conjectures}:
+\begin{quote}\small\microtypesetup{expansion=false}
 \begin{verbatim}
 open Nat
 namespace Erdos398
 theorem erdos_398 : {n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}
 end Erdos398
 \end{verbatim}
-\end{small}
-\noindent
-The complete proof uses neither \code{sorry} nor \code{native_decide}. The command
-\mbox{\texttt{\#print axioms}} reports only
-\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+\end{quote}
+Notably, this statement uses only standard Mathlib and core primitives
+(\code{Nat.factorial}, exponentiation and \code{Set}); auditing the
+theorem statement requires trusting no custom definitions from either
+OpenAI's library or this repository.
 
-\subsection*{Independent recompilation}
-An independent build of all 859 modules at revision \code{15f52f3}
-succeeded under Lean 4.34.1 using the existing Mathlib cache.
-The count comprises 806 OpenAI modules, 43 generated certificate modules and
-10 application modules. The source archive adds \code{Erdos398Statement.lean},
-which restates the classification as the set equality above. Its full replay
-therefore builds 860 modules.
+\subsection*{Paper-to-Lean correspondence}
+Table~\ref{tab:blueprint} maps each step of the paper to its Lean
+declaration and recorded axiom footprint (see \fpath{lean/axioms.txt}).
+Here \(\mathcal A\) denotes Lean's three standard axioms
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}. The
+module \code{lean/Conditional.lean} cleanly isolates the reduction
+from Brocard--Ramanujan to the typed hypothesis \code{Global Shape.Local},
+allowing readers to audit the application independently of OpenAI's
+spectral proof.
 
-\subsection*{Attribution}
-\oai{README.md\#L1-L5}{OpenAI} credits an internal model for the upstream work~\cite{openai-math}.
-The new Brocard argument adapts the degree-six estimates to low multiplicities,
-sums both orders in~\eqref{eq:gain} and combines the cutoff with the finite certificate.
-The archive records the adaptations in \code{ATTRIBUTION.txt}.
-A separate Lean 4.19.0 formalization by a Codex agent (\code{Brocard-noyau.zip})
-also verified every \(0\le n<10^6\) without \code{native_decide}.
-For this note, a second Codex agent checked the cited Lean sources against
-\code{oai-blobs.txt}, regenerated the 43 modules and verified the \(999\,992\) witnesses in Python.
+\begin{table}[ht]
+\centering
+\caption{Correspondence between paper results and Lean~4 declarations.}
+\label{tab:blueprint}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Paper result & Module & Declaration & Axioms \\
+\midrule
+Proposition~\ref{prop:oai} & \code{lean/BrocardBound.lean} & \code{brocard_global} & \(\mathcal A\) \\
+Uniform jets~\eqref{eq:jets} & \code{lean/LowJets.lean} & \code{jets}, \code{marked} & \(\mathcal A\) \\
+Lemma~\ref{lem:oriented} & \code{lean/HeightBridge.lean} & \code{height_of_global} & \(\mathcal A\) \\
+Bound~\eqref{eq:bound} & \code{lean/PrimeBook.lean} & \code{pair_bound} & \(\mathcal A\) \\
+Numerical cutoff & \code{lean/BrocardEndpoint.lean} & \code{brocard_endpoint} & \(\mathcal A\) \\
+Conditional bridge & \code{lean/Conditional.lean} & \code{brocard_bound_of_global} & \(\mathcal A\) \\
+Lemma~\ref{lem:cutoff} & \code{lean/BrocardBound.lean} & \code{brocard_bound} & \(\mathcal A\) \\
+Certificate chain & \code{lean/BrocardKernel/Certificate.lean} & \code{BrocardKernel.complete} & \(\emptyset\) \\
+Soundness & \code{lean/KernelSound.lean} & \code{BrocardKernel.Cert.sound} & \(\mathcal A\) \\
+Finite exclusion & \code{lean/KernelSmall.lean} & \code{BrocardKernel.finite} & \(\mathcal A\) \\
+Theorem~\ref{thm:main} & \code{lean/Erdos398Pure.lean} & \code{erdos_398} & \(\mathcal A\) \\
+Formal Conjectures & \code{lean/Erdos398Statement.lean} & \code{Erdos398.erdos_398} & \(\mathcal A\) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Reproduction}
+\subsection*{Trusted computing base and checks}
+All four final declarations report only the standard axioms \(\mathcal A\) under \texttt{\#print axioms}
+(recorded in \code{lean/axioms.txt}), with no \code{sorry}, no
+\code{native_decide} and no extra number-theoretic hypothesis. Using
+\code{decide +kernel} avoids trusting Lean's compiler pipeline (unlike
+\code{native_decide}), while still relying on Lean's kernel and its
+GMP-backed natural-number arithmetic.
 
-Use the pinned revisions in~\cite{lean,mathlib,openai-math}, Python 3.10 or later and LF line endings
-on Linux or WSL. Put Lean on \code{PATH}. From the root of the extracted
-\code{Brocard398-SourceOnly.zip}, run the commands below with your checkout paths.
-\begin{small}
-\begin{verbatim}
-(cd /path/to/mathlib && lake exe cache get)
-sha256sum -c SHA256SUMS.txt
-python3 replay.py /path/to/openai-math/lean /path/to/mathlib --full --jobs=3
-\end{verbatim}
-\end{small}
-\noindent
-The script checks the Git hashes of the OpenAI files and the SHA-256 hashes of the
-regenerated certificate modules, then builds in a temporary directory.
-Inspect the printed theorem statements and axiom lists.
+A fresh replay at revision \code{72a35d0} under Lean~4.34.1
+used the pinned Mathlib cache~\cite{demoura-ullrich,mathlib-paper}.
+It compiled all \(860\) modules, including \code{Erdos398Statement}:
+\(806\) pinned OpenAI modules, \(43\) generated certificate modules and
+\(11\) application modules.
+
+\begin{samepage}
+The earlier clean build at revision \code{15f52f31} compiled \(859\)
+modules through \code{Erdos398Pure}. The separate run of
+\verb|leanchecker --fresh -v Erdos398Pure| succeeded with the same
+Lean~4.34.1 kernel. It rechecked the exported declarations in a fresh
+environment, not with a second implementation such as \code{lean4lean}
+or \code{nanoda}. The new wrapper was checked by the full replay;
+it was not a target of that \code{leanchecker} run.
+\par
+\end{samepage}
+
+\subsection*{Reproduction}
+Table~\ref{tab:pins} lists the upstream revisions pinned for
+reproduction and the target revision used for statement comparison.
+
+\begin{table}[ht]
+\centering
+\caption{Upstream revisions for reproduction and statement comparison.}
+\label{tab:pins}
+\footnotesize
+\begin{tabular}{@{}ll@{}}
+\toprule
+Repository & Commit SHA \\
+\midrule
+\code{leanprover/lean4} (v4.34.1) & \code{5045d0056413266e57c625dcd7c365b10e377c52} \\
+\code{leanprover-community/mathlib4} & \code{d13f23b723b8a846827a245b89c10fc7d3f11612} \\
+\code{openai/math} & \code{d8a83e95f2784780115951f4e26343f0de305676} \\
+\midrule
+\code{google-deepmind/formal-conjectures}\(^*\) & \code{24fc04406e4499e8d972cea132361e7fa540a082} \\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.88\linewidth}\scriptsize
+\(^*\)Statement-comparison reference only; not required to run \code{lean/replay.py}.
+\end{minipage}
+\end{table}
+
+With Lean~4.34.1 on \code{PATH}, a prepared Mathlib cache at the pinned
+revision, \code{OAI_LEAN} set to the pinned \code{openai/math/lean}
+directory and \code{MATHLIB} set to the Mathlib root, run the following
+from the root of~\cite{tariolle-repo} using Python~3.10 or later:
+\begin{quote}\small
+\verb|python3 lean/replay.py "$OAI_LEAN" "$MATHLIB" --full --jobs=3|
+\end{quote}
+The script verifies the Lean version and commit, checks all \(806\)
+upstream OpenAI Git blob hashes against \code{lean/oai-blobs.txt},
+regenerates all \(43\) certificate files with LF line endings via
+\code{lean/make_certificate.py}, checks their SHA-256 digests against
+\code{lean/certificate-sha256.txt}, and builds all modules in a fresh
+temporary directory while checking that no output contains
+\code{sorryAx} or \code{_native.native_decide}. Note that the Mathlib
+revision and cache are supplied by the user and are not independently
+hashed by \code{replay.py}; furthermore, because \code{replay.py}
+deletes its temporary build directory on exit, invoking
+\code{leanchecker} on the resulting \code{.olean} files requires
+modifying the script to retain that directory.
+
+\begin{remark}
+The repository also includes two independent paper-level notes,
+\code{OneInterval.txt} (in \code{notes/one-interval}) and
+\code{SpectralPullback.txt} (in \code{notes/spectral-pullback}),
+deriving explicit cutoffs of \(10^6\) and \(2^{27}\) directly from the
+preprint formulations~\cite{openai-spectral,beal}, accompanied by
+standalone Python and C++ finite sieves. The Lean proof documented above
+does not depend on those notes.
+\end{remark}
+
+\clearpage
+\section*{Contributions}
+Florent Tariolle selected the problem and set the goal of an exact
+classification. He pointed the agents to OpenAI's \(abc\)
+proof~\cite{openai-abc}, which yielded finiteness but no practical cutoff.
+After the initial approaches stalled, he redirected the search. Noticing
+a similarity between the equation in OpenAI's Beal preprint~\cite{beal}
+and Brocard's equation, he flagged the preprint as a new lead.
+GPT-6.3 Astra agents found how to apply the spectral inequality to
+Brocard and formalized the complete proof in Lean. The final proof does
+not use the \(abc\) argument.
+
+OpenAI
+attributes the underlying spectral theorem and degree-six construction
+to an internal model
+(\oairoot{README.md\#L1-L5}{\code{openai/math}}~\cite{openai-math}).
+The Brocard argument adapts the local estimates to low multiplicities
+and to the primes \(2\) and \(3\), symmetrizes the two orientations, and
+combines the resulting cutoff with the kernel-checked finite
+certificate.
 
 \begingroup
-\raggedright
+\sloppy
 \bibliographystyle{amsplain}
 \bibliography{erdos-398}
 \endgroup

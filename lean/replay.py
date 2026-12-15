@@ -31,7 +31,7 @@ if not arg.skip_sieve:
 if arg.full:
     if not (here/'BrocardBound.lean').exists():raise SystemExit('Conditional checkpoint only; no full top-level attachment in this ZIP.')
     proof.append('BrocardBound')
-    if not arg.skip_sieve:proof.append('Erdos398Pure')
+    if not arg.skip_sieve:proof.extend(['Erdos398Pure','Erdos398Statement'])
 pins={path:oid for oid,path in (line.split() for line in (here/'oai-blobs.txt').read_text().splitlines())}
 def gitblob(data):return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
 ml=arg.mathlib.resolve()

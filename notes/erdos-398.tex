@@ -36,6 +36,7 @@ The resulting estimate forces \(n<10^6\). A modular certificate checked
 by the Lean kernel excludes every \(n\) from \(8\) through \(999\,999\).
 \end{abstract}
 \maketitle
+\pagestyle{plain}
 
 \section{The equation and the spectral estimate}
 
@@ -126,10 +127,7 @@ binomial coefficient unless \(2p=n+1\), in which case it divides \(n+1\).
 Thus the product of the primes of multiplicity one divides \(B\).
 It follows that
 \begin{equation}\label{eq:bound}
-\begin{split}
-  0.464L\le{}&2\bigl(\max\{(\log Y)/3,10\}+2.333\bigr)\\
-             &+0.928\log P+0.536\log B+1.392\log 3.
-\end{split}
+  0.464L\le \max\{\tfrac23\log Y,20\}+4.666+0.928\log P+0.536\log B+1.392\log 3.
 \end{equation}
 
 The key comparison is between \(0.464L\) on the left and the height
@@ -144,8 +142,8 @@ no prime. Also \(B\le(n+1)2^n\). Using \(\log 2<0.694\) and
 
 Suppose now that \(n\ge10^6\). Integrating \(\log x\) gives
 \(\log(n!)\ge n(\log n-1)\), so~\eqref{eq:split} yields \(L\ge12.8n-3\).
-Since \(Y\le2X\), we have \(2\log Y\le L+1\). Replacing the maximum
-in~\eqref{eq:bound} by \(10+(\log Y)/3\) and subtracting \(L/3\) gives
+Since \(Y\le2X\), we have \(2\log Y\le L+1\). Bounding the maximum
+in~\eqref{eq:bound} by \(20+\tfrac23\log Y\) and subtracting \(L/3\) gives
 \[
   1.672n-1 < \bigl(0.464-\tfrac13\bigr)L < 1.661n+36.
 \]

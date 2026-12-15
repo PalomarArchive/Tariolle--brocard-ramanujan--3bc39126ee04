@@ -2,7 +2,7 @@
 
 [**Research note (PDF)**](notes/erdos-398.pdf) · [LaTeX source](notes/erdos-398.tex) · [BibTeX bibliography](notes/erdos-398.bib)
 
-**Private research checkpoint, 15 December 2026.** This Lean 4.34.1 development classifies the natural numbers `n` for which `n! + 1` is a square. It is not a publication or priority claim.
+This Lean 4.34.1 development proves that `n! + 1` is a square exactly when `n` is 4, 5, or 7.
 
 ```lean
 erdos_398 : ∀ (n : ℕ), (∃ m, n.factorial + 1 = m ^ 2) ↔ n = 4 ∨ n = 5 ∨ n = 7

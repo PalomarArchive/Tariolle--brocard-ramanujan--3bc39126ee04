@@ -1,0 +1,205 @@
+% Place erdos-398.tex and erdos-398.bib together. Run:
+% pdflatex erdos-398
+% bibtex erdos-398
+% pdflatex erdos-398
+% pdflatex erdos-398
+\documentclass[10pt,a4paper,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage[scaled=0.94,noupquote]{inconsolata}
+\usepackage[expansion=false]{microtype}
+\usepackage[hmargin=25mm,vmargin=22mm]{geometry}
+\usepackage{xcolor}
+\definecolor{ink}{HTML}{174C61}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={The Brocard--Ramanujan equation (Erd\H{o}s problem 398)},
+            pdfsubject={A Lean formalization. Private draft.}}
+\DeclareUnicodeCharacter{2203}{\kern.1em\ensuremath{\exists}\kern.1em}
+\newtheorem{theorem}{Theorem}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Zp}{\mathbb F_p}
+\newcommand{\oai}[2]{\href{https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/#1}{#2}}
+\raggedbottom
+
+\title[The Brocard--Ramanujan equation]{\large The Brocard--Ramanujan equation (Erd\H{o}s \#398)}
+\date{Private draft, 15 December 2026}
+
+\begin{document}
+\begin{abstract}
+We describe a Lean proof that \(n!+1\) is a square precisely for \(n=4,5,7\).
+Applying a spectral height inequality of OpenAI to two consecutive factors of \(n!/4\)
+gives \(n<10^6\). A modular certificate checked by the Lean kernel excludes every
+index from \(8\) through \(999\,999\).
+\end{abstract}
+\maketitle
+\vspace{-1.15\baselineskip}
+\markboth{Erd\H{o}s problem \#398 \quad\textnormal{---}\quad Private draft}{The Brocard--Ramanujan equation}
+
+\begin{theorem}[Brocard--Ramanujan]\label{thm:main}
+For \(n\in\mathbb N=\{0,1,\ldots\}\), the integer \(n!+1\) is a square
+if and only if \(n\in\{4,5,7\}\). The corresponding nonnegative square roots are \(5,11,71\), respectively.
+\end{theorem}
+
+\section{Consecutive factors and the upper bound}
+
+Consider \(n!+1=m^2\) with \(m\ge0\) as in~\cite[p.~77]{erdos-graham}. For \(n=0,1\) the left side is \(2\).
+For \(n\ge2\), \(n!\) is even and \(m\) is odd with \(m\ge3\).
+Put \(X=(m-1)/2\) and \(Y=(m+1)/2\). Then
+\begin{equation}\label{eq:split}
+  \frac{n!}{4}=\frac{(m-1)(m+1)}{4}=X(X+1)=XY,\qquad
+  Y-X=1,\quad \gcd(X,Y)=1.
+\end{equation}
+Each prime \(p\mid XY\) divides just one factor, with exponent \(k_p=v_p(n!)-2\,\ind_{p=2}\).
+Here \(\ind_E\) denotes the indicator of \(E\). We need no information about the prime factors of \(m\).
+
+\subsection*{Spectral input}
+OpenAI's Lean theorem
+\oai{lean/OAI/NumberTheory/Beal/SpectralBound/Inequality.lean\#L19-L31}{\code{OAI.NumberTheory.Beal.Spectral.inequality}}~\cite{openai-math}
+bounds a sum of local contributions in terms of height. Applying
+\code{global_of_spectral} with \code{localBridge} gives its cyclic form.
+We specialize the degree-six construction to~\eqref{eq:split}.
+
+Take \(n\ge15\). For each of \((u,v)=(X,Y),(-Y,-X)\), choose algebraic square roots
+\(x^2=u,\ y^2=v\). Set \(z=(y+x)/(y-x)\). Both \(y+x\) and \(y-x\) are algebraic units since their product is \(1\), and
+\[
+  z-1=\frac{2x}{y-x},\qquad z+1=\frac{2y}{y-x}.
+\]
+At a prime dividing \(u\) or \(v\), respectively, these differences have valuation
+\(v_p(2)+k_p/2\), normalized by \(v_p(p)=1\). This allows the local estimate
+to include primes of multiplicity one.
+
+For each \(p\mid XY\) set \(k=k_p\) and take \(c_p=0.309\) if \(p\mid u\), \(c_p=0.155\) if \(p\mid v\).
+With natural logarithms, the specialization gives
+\begin{equation}\label{eq:gain}
+  \sum_{p\mid XY} g_p\log p\le\max\{(\log Y)/3,10\}+2.333,\qquad
+  g_p=\begin{cases}
+    -1/2,& k=1,\\
+    c_p(k-2-3\,\ind_{p=3}),& k\ge2.
+  \end{cases}
+\end{equation}
+At each complex embedding \(|y+x|+|y-x|=2\sqrt Y\), so concavity gives
+\(|y+x|^{2/3}+|y-x|^{2/3}\le2Y^{1/3}\). This yields \((\log Y)/3\).
+The constant terms in the comparison, including \(\log 2\), total at most \(2.333\).
+
+For \(k\ge2\), choose \(h=(k-2-3\,\ind_{p=3})/2\ge0\), using \(k_3\ge5\).
+At parameter \(4\) the local estimate allows \(2h(2t^{-1/8}-1)/3\), with
+\(t=4/3\) for \(p\mid u\) and \(t=12\) for \(p\mid v\).
+Rounding \((2t^{-1/8}-1)/3\) down gives the two rates in~\eqref{eq:gain}.
+
+\subsection*{Summing the two orders}
+Swapping the factors interchanges the rates, whose sum is \(0.464\).
+The coefficient of \(\log p\) in the sum of the two left sides is therefore
+\[
+  0.464(k-2)-0.536\,\ind_{k=1}-1.392\,\ind_{p=3}.
+\]
+This equals \(-1\) for \(k=1\). Put \(L=\log(XY)\), \(P=\prod_{p\le n}p\)
+over primes and \(B=(n+1)\binom{n}{\lfloor n/2\rfloor}\).
+Every prime divisor of \(XY\) divides \(P\). If \(k=1\), then \(p>n/2\), since
+each prime up to \(n/2\) occurs twice or more even after division by \(4\).
+Such \(p\) divides the central binomial coefficient unless \(2p=n+1\), in which
+case it divides \(n+1\). Thus the product of primes with \(k=1\) divides \(B\).
+Adding~\eqref{eq:gain} for both orders yields
+\begin{equation}\label{eq:bound}
+  0.464L\le 2\bigl(\max\{(\log Y)/3,10\}+2.333\bigr)
+        +0.928\log P+0.536\log B+1.392\log 3.
+\end{equation}
+The bound \(P\le4^n\) follows by induction. For \(n=2r+1\), the primes in
+\((r+1,n]\) divide \(\binom nr\le2^{2r}\), and even \(n>2\) adds no prime.
+Also \(B\le(n+1)2^n\). Hence \(\log P\le1.388n\) and \(\log B\le0.695n+14\).
+
+Suppose \(n\ge10^6\). By integration, \(\log(n!)\ge n(\log n-1)\), so~\eqref{eq:split} gives
+\(L\ge12.8n-3\). Since \(Y\le2X\), we have \(2\log Y\le L+1\).
+Bounding the maximum in~\eqref{eq:bound} by \(10+(\log Y)/3\) and subtracting \(L/3\) yields
+\[
+  1.672n-1 < \bigl(0.464-\tfrac13\bigr)L < 1.661n+36,
+\]
+which is impossible for \(n\ge10^6\). Hence \(n<10^6\).
+
+\newpage
+\section{The finite certificate}
+
+For each \(8\le n<10^6\) the certificate gives a prime \(p\) and an integer \(a\) such that
+\begin{equation}\label{eq:witness}
+   p\equiv3\pmod4,\qquad 0<a<p,\qquad n!+1+a^2\equiv0\pmod p.
+\end{equation}
+If \(n!+1=m^2\), then \(a\ne0\) in \(\Zp\) allows division by \(a^2\), giving
+\((m/a)^2=-1\). Raising both sides to the odd power \((p-1)/2\) gives
+\(1=-1\) in \(\Zp\) by Fermat's little theorem, a contradiction.
+For example, the first witness is \(p=1\,000\,039,\ a=231\,078\), since
+\[
+  8!+1+231\,078^2=53\,395\cdot1\,000\,039.
+\]
+
+Each 25-bit entry uses five bits to select one of 32 primes and twenty to encode \(a\).
+Let \(M\) be the product of the primes. Starting at \(r_8=8!\), the checker computes
+\(r_{n+1}=(n+1)r_n\bmod M\). By induction, \(r_n\equiv n!\pmod p\) for every listed prime.
+The kernel checks the prime table, every witness and every transition with
+\code{decide +kernel}. Adjacent blocks must agree on their shared residue.
+Joining the blocks covers all \(999\,992\) indices. The Python generator need not be trusted.
+
+Finally, for \(n=0,1,2,3,6\), the values of \(n!+1\) are \(2,2,3,7,721\), respectively.
+The first four lie strictly between successive squares, and \(26^2<721<27^2\).
+The three remaining values give
+\[
+  4!+1=25=5^2,\qquad 5!+1=121=11^2,\qquad 7!+1=5041=71^2.
+\]
+This completes the proof of Theorem~\ref{thm:main}.\hfill\(\square\)
+
+\section{Formal statement and verification}
+
+The exact signature of \code{Erdos398.erdos_398} in \code{Erdos398Statement.lean} is
+\begin{small}
+\begin{verbatim}
+open Nat
+namespace Erdos398
+theorem erdos_398 : {n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}
+end Erdos398
+\end{verbatim}
+\end{small}
+\noindent
+The complete proof uses neither \code{sorry} nor \code{native_decide}. The command
+\mbox{\texttt{\#print axioms}} reports only
+\code{propext}, \code{Classical.choice} and \code{Quot.sound}.
+
+\subsection*{Independent recompilation}
+An independent build of all 859 modules at revision \code{15f52f3}
+succeeded under Lean 4.34.1 using the existing Mathlib cache.
+The count comprises 806 OpenAI modules, 43 generated certificate modules and
+10 application modules. The source archive adds \code{Erdos398Statement.lean},
+which restates the classification as the set equality above. Its full replay
+therefore builds 860 modules.
+
+\subsection*{Attribution}
+\oai{README.md\#L1-L5}{OpenAI} credits an internal model for the upstream work~\cite{openai-math}.
+The new Brocard argument adapts the degree-six estimates to low multiplicities,
+sums both orders in~\eqref{eq:gain} and combines the cutoff with the finite certificate.
+The archive records the adaptations in \code{ATTRIBUTION.txt}.
+A separate Lean 4.19.0 formalization by a Codex agent (\code{Brocard-noyau.zip})
+also verified every \(0\le n<10^6\) without \code{native_decide}.
+For this note, a second Codex agent checked the cited Lean sources against
+\code{oai-blobs.txt}, regenerated the 43 modules and verified the \(999\,992\) witnesses in Python.
+
+\section{Reproduction}
+
+Use the pinned revisions in~\cite{lean,mathlib,openai-math}, Python 3.10 or later and LF line endings
+on Linux or WSL. Put Lean on \code{PATH}. From the root of the extracted
+\code{Brocard398-SourceOnly.zip}, run the commands below with your checkout paths.
+\begin{small}
+\begin{verbatim}
+(cd /path/to/mathlib && lake exe cache get)
+sha256sum -c SHA256SUMS.txt
+python3 replay.py /path/to/openai-math/lean /path/to/mathlib --full --jobs=3
+\end{verbatim}
+\end{small}
+\noindent
+The script checks the Git hashes of the OpenAI files and the SHA-256 hashes of the
+regenerated certificate modules, then builds in a temporary directory.
+Inspect the printed theorem statements and axiom lists.
+
+\begingroup
+\raggedright
+\bibliographystyle{amsplain}
+\bibliography{erdos-398}
+\endgroup
+\end{document}

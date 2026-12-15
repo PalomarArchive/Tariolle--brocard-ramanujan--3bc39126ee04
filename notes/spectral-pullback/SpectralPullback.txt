@@ -1,0 +1,128 @@
+BROCARD–RAMANUJAN VIA THE DIHEDRAL HEIGHT COMPARISON
+Private research checkpoint, 15 December 2026. All logs natural.
+Scope: a complete implication from the comparison and local estimates in
+the cited preprint, together with a reproducible finite verifier. This is
+not an independent proof of those inputs, not a Lean verification, and
+not a claim that the new preprint has been validated by the community.
+
+Source [B]: OpenAI, Beal's conjecture and primes of order three,
+14 December 2026, build/main.tex, exact commit and line numbers:
+https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026/build/main.tex
+Git blob 45b9668f2eb9f6341586a3dc16d1b65d7ddaf8f5.
+The relevant result is NOT the headline Beal theorem on high powers.
+
+1. Input as used. For a primitive nonzero signed sum A=B+C over Z,
+|A|<=min(|B|,|C|), put M=max(|A|,|B|,|C|), H=log M.
+Both orders of B,C are permitted. These are precisely the rational
+dihedral-cover hypotheses of [B] lines 130–145, 724–742, 828–839.
+In particular no 3-full assumption is in the general comparison.
+
+Write g_p for the lower bound on the mean gain INCLUDING the finite
+height correction delta, averaged as in [B] over the full fibre and
+over places with their normalized local degrees. Then
+    sum_p g_p log p < H/6 + 1.                                  (1)
+Indeed [B] lines 1276–1309 (eq:master) have lambda=gamma−g_p locally;
+cancel gamma. The upper additive term is R_D+(log 3)/4+f_D.
+At lines 984–999 the relevant root has Z^3=3a^(2/3) Z+2s with
+0<a<=1 and 0<s<=2. Thus Z<3, R_D=(log Z)/2, and f_D<0 at 1272;
+even (3/4)log 3<1. The choices giving local lower bounds can be
+made separately as specified at lines 1235–1244 and 1294–1298.
+
+Here are all estimates needed when A=1. Put
+  a_0=.146745, a_1=.0537725, a=(a_0+a_1)/2=.10025875,
+  G_0(3)=.09989, G_1(3)=.04202, G_0(4)=.12199, G_1(4)=.05112.
+For a prime dividing the product BC to order e>0, write j=0 if it
+divides B and j=1 if it divides C. These cases are exclusive.
+At p>3 the correction is zero [B:2127]. We have:
+    e=0: g_p>=0.
+    e=1 or 2: g_p>=−(5/13)(1−e/2), for EITHER j.
+    e>=3: g_p>=kG_j(k)+(e−k)a_j where k=min(e,4).
+The first and third follow from lines 2027–2045, rates 1826–1832 and
+increments 1934–1949. To justify the second on both sides: the source
+states the separate low-order allowance for C, but we need not assume a
+symmetric low-order lemma. At 2048–2054 and 2072–2078, every mark has
+a tame integral flag coordinate of contact e/2, short or long; the
+first-order coefficient has valuation >=e/2−1 on either flag. Take
+zero weight and ell=1−e/2 in 1985–2005. This is exactly the zero-weight
+calculation at 2085–2091, now also with a short flag. Equivalently, the
+square root has ramification index <=2 (unramified at order 2); the
+cube root of the resulting unit at p>3 introduces no further ramification.
+The tame first-order bound 1516–1535 gives the same estimate.
+
+For p=2,3 we only use e>=4. Put b_j(e)=4G_j(4)+(e−4)a_j.
+At 2, g_p >= b_j(e)+.3065 by [B:2188–2210], weakening .3097
+on the long flag. At 3, g_p >= b_j(e)−7/78 by [B:2555–2561].
+These statements already include delta; it must not be added again.
+
+2. Pullback. Suppose n!+1=m^2, m positive, n>=2^27. Write
+  X=(m−1)/2, Y=(m+1)/2, N=n!/4=XY.
+The factorial is divisible by 4, m is odd, and X,Y are coprime
+positive integers differing by 1. Apply (1) to BOTH sums
+  1=Y+(−X),  1=(−X)+Y.
+Their common height is H=log Y=(log N+log(1+1/X))/2.
+Average the two inequalities. At p<=n set e=v_p(N), so e=v_p(n!)
+except that 2 is subtracted at p=2. At p=2 and 3, e>=4.
+The mean gain is at least ae−loss(e) with the following losses:
+  e=1 : a+5/26                             <.293,
+  e=2 : 2a                                 <.201,
+  e=3 : 3[a−(G_0(3)+G_1(3))/2]             <.088,
+  e>=4: 4[a−(G_0(4)+G_1(4))/2]=.054815     <.055.
+At 2 the last loss can only decrease, and at 3 add 7/78 to it.
+At p>n all three inputs are units and the gain is nonnegative.
+
+Write theta(t)=sum_{p<=t} log p. For n/2<p<=n we have e=1,
+for n/4<p<=n/2 we have e=2 or 3, and for p<=n/4 we have e>=4.
+Thus (1), H<=.5 log N+.5 and (7/78) log 3 < .1 imply
+  (a−1/12) log N <
+    .293[theta(n)−theta(n/2)]
+   +.201[theta(n/2)−theta(n/4)]+.055 theta(n/4)+2.             (2)
+In particular the square root m need not have ANY repeated prime factor.
+
+3. Elementary prime estimates. For real t>=2,
+  theta(t)−theta(t/2)<=t log 2+log t,  theta(t)<=2t log 2.
+For the first, the primes in question divide the central binomial
+coefficient of floor(t), except possibly the single integer
+ceil(floor(t)/2). For the second, induct on integer t and round down:
+at t=2r use theta(2r)−theta(r)<=2r log 2; at t=2r+1 use
+theta(2r+1)−theta(r+1)<=log binom(2r+1,r)<=2r log 2 because
+the two central coefficients are equal. The base t=1 is immediate.
+Consequently (2) gives
+  (a−1/12) log N < .421 n log 2 + .494 log n + 2.
+But log N>=n(log n−1)+1−log 4 by integration. Because a−1/12>.01692,
+  .01692(log n−1)−.421 log 2
+   >=.01692(27*.693−1)−.421*.694=.00749612>.007,
+whereas .494 log n+3<.001 n at and above 2^27 (divide by n and
+differentiate). This contradicts the preceding inequality. Numeric
+constants are checked as rationals by constants.py.
+
+4. Finite interval. In the attached finite.cpp, start with all
+0<=n<134217728 live. For each tested prime p>134217728, independently
+check primality by trial division and compute f=n! mod p, starting with
+f=1 at n=0. Only reject a live candidate if (f+1)^((p−1)/2) mod p
+is neither 0 nor 1. A square cannot be rejected: zero is retained and a
+nonzero square gives 1 by Fermat. All products fit in unsigned 64-bit
+integers since p<2^28 and n<2^27; no floating point is involved.
+The run with g++ 14.2.0 eliminated every other n after 29 primes; the
+three survivors (4,5), (5,11), (7,71) were then checked by direct exact
+arithmetic. The result does not rely on an earlier exhaustive-search
+report. Reproduce in a clean directory:
+  python3 constants.py
+  g++ -O3 -std=c++17 -Wall -Wextra finite.cpp -o finite
+  ./finite > replay.log && cmp replay.log finite.log
+Expected last line: PASS: complete interval 0 <= n < 134217728
+
+5. Diagnostic: why the original placement stalls. For
+1=(−n!)+m^2 let H0=log m^2. The same short-flag estimates give at
+least a_0 log(n!)−.34 theta(n) on n! (orders 1,2,3 cost respectively
+a_0+5/26,2a_0,3(a_0−.09989), and orders >=4 cost at most
+4(a_0−.12199)+7/78). Every prime of m exceeds n. At exact order 2
+in m^2, the displayed zero-weight bound gives zero, not a positive
+gain. For v_p(m)>=2 the long bound gives a_1*2v_p(m)−.01061.
+Let R=sum_{v_p(m)>=2} v_p(m) log p/log m, L=sum_{v_p(m)>=2} log p.
+To contradict (1) with just these particular lower bounds one would need
+  a_1 R H0 − .01061 L >= (1/6−a_0)H0
+                      + .34 theta(n)+1+a_0 log(1+1/n!).
+The leading threshold on R is .37048... if L is negligible, or
+.38970... in the worst case L=R H0/4. This is an obstacle for that
+specific substitution, not a necessary consequence of Pell structure
+and not an optimality claim about the flags. Section 2 bypasses it.

@@ -1,0 +1,146 @@
+BROCARD–RAMANUJAN VIA ONE TWO-LAYER INTERVAL
+Private arithmetic checkpoint, 15 Dec 2026. No publication.
+Claim: conditional only on the indicated preprint result as mathematical
+input, n!+1 is a square precisely for n=4,5,7. This checks an application,
+not the underlying long spectral inequality; it is not a Lean theorem.
+
+Source pins, both at commit d8a83e95f2784780115951f4e26343f0de305676:
+[A] https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Absolute-spectral-height-inequalities-on-the-projective-line-December-14-2026/build/main.tex#L1695-L1729
+Git blob 35e2df39e877a246ec713b755ec3d49077cfd6c3. Use Corollary 3.5,
+'Two layers on one interval', its notation at 675–715 and 1120–35;
+T=4 constant at 1812–26. It follows in [A] from the paper-level
+absolute inequality and elementary optimization, not from Beal's statement.
+[B] https://github.com/openai/math/blob/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026/build/main.tex#L724-L753
+Git blob 45b9668f2eb9f6341586a3dc16d1b65d7ddaf8f5. The coordinate
+and local computations below use [B]'s dihedral geometry, not its
+specific frequency profile, archimedean constant or low-order tables.
+The formalization caveat is explicit in the repository's lean/docs/385.md.
+
+I. What we use. All logs natural. Let P be a nonrational projective
+line over a finite Galois number field E/Q. Fix a real determinant-one
+matrix L, and let h(P) be the absolute height with Euclidean row norm
+after right multiplication by L at infinity and sup norms at finite
+places. At v|p let v(p)=1 and n_v=[E_v:Q_p]/[E:Q]. Complete each chosen
+primitive rational flag α to an integral unimodular basis α,β. In
+P=[α+sβ], use c,d with v(s)≥c≥0, v(∂s)≥d, d≤c, vanishing outside
+finitely many places. Use S=h(α)≥0 in all applications. Then
+
+  Σ_v n_v F(c,d,S) log p ≤ h(P) + K_+(4)/2 ≤ h(P),                 (1)
+
+  F(c,d,S) = (2/3) max_{w≥0} { ∫_1^4 min(w,d/u,2c/u−w)du/u − S w }.
+
+[A] uses ν=v log p, so its variables c_v,d_v and the trial weight are
+c log p,d log p,w log p. Divide the corollary by two; 1/(2·(1−1/4))=2/3.
+Its table has K_+(4)<−.6378. No stability hypothesis beyond nonrationality
+is needed here: [A] Theorem 3.3 allows unrestricted nonnegative weights
+on nonrational marks, with charges capped below at −log T; ours are positive.
+
+Two tests suffice. First, for c=d=t≥0 and R=exp(−S/2)>1/2, choose
+w=t R/2. For t>0 the minimum switches at u=2/R from w to 2t/u−w.
+The log terms cancel the charge S w. This gives
+    F(t,t,S) ≥ ((2R−1)/3)t.                                      (2)
+At t=0 take w=0. Second, F(1/2,−1/2,S)≥−1/4 by w=0.
+
+II. Quadratic-cubic inverse image. Suppose n≥10^6 and m>0 with m²=n!+1.
+Put X=(m−1)/2, Y=X+1. These are positive coprime integers, 4XY=n!.
+Write H=log Y and N=XY. Apply (1) separately to each ordering
+(B,C)=(Y,−X),(−X,Y), so 1=B+C. Choose any r²=−B/C and U³=(1+r)/(1−r).
+Let ζ be a primitive cube root of unity and
+   P=P_U=[1−U : ζ−ζ²U],     L L^t=(2/√3) [[1,1/2],[1/2,1]].
+Take E finite Galois containing the data; enlarge freely. The projective
+transformation is invertible, and conjugation sends P_U to P_{1/conj U}.
+Rationality would imply |U|=1, impossible for real nonzero r≠±1.
+The flags P_ω for ω=1,ζ,ζ² have primitive representatives
+(0,1),(1,−1),(1,0) of height S_0=½log(2/√3). Those for ω=−1,−ζ,−ζ²
+have representatives (2,−1),(1,1),(1,−2) of height S_1=S_0+½log3.
+This is by substitution, cf. [B] 813–849 and 867–895. Put R_j=e^(−S_j/2).
+R_0^8=3/4 and R_1^8=1/12 give (2R_j−1)/3 ≥ a_j for
+   a_0=.309, a_1=.155,     g=(a_0+a_1)/2=.232.                   (3)
+
+Here h(P)≤H/6+1 for each choice. Indeed take μ³=1−r, λ=μU, λ³=1+r
+and row μ(1,ζ)−λ(1,ζ²). At every finite place its minimum valuation
+is ≥min(0,v(r))/3=−v(C)/6, costing at most log|C|/6 in total.
+At infinity the two fixed rows are orthogonal with squared norm √3.
+Multiplying the squared norm by (|C|/Y)^(1/3) gives
+   √3 (|1+r|^(2/3)+|1−r|^(2/3))(|C|/Y)^(1/3) ≤ 2√3·2^(2/3)<exp(2),
+since √|C| |1±r| ≤ √|B|+√|C| ≤2√Y. This proves the assertion.
+
+III. Local checks, including the bad primes. As in [B] 1516–65,
+in a tame extension v(∂s)≥v(s)−1 for integral s and in an unramified
+extension v(∂s)≥0. One can give the same elementary argument also
+for wild places: in any local field of ramification index E_0,
+   v(∂s) ≥ v(s)−1−v_p(E_0)             (s≠0 integral).           (4)
+To see this, for an integral polynomial relation between integral
+algebraic arguments the gradient paired with their ∂'s is integral:
+expand the relation on algebraic lifts modulo ξ²; the value on their
+chosen brackets lies in ξ A_inf. For a product with compatible brackets,
+∂ obeys the exact product rule, and changing brackets for a nonzero s
+changes ∂s/s only by an integral element [A:1123–35]. Unramified
+integers have integral ∂ by a generator with separable reduction.
+For a uniformizer π over the maximal unramified subfield, the derivative
+of its Eisenstein polynomial at π has valuation ≤1−1/E_0+v_p(E_0);
+the nonzero derivative terms have distinct fractional valuations and
+the leading term gives the upper bound. Apply the gradient rule with
+coefficients as arguments. Thus v(∂π)≥−1+1/E_0−v_p(E_0), and this
+bound holds also for integers polynomial in π over the unramified
+integers, in particular all units. Factoring s as a power of π times
+a unit proves (4). It applies in the local field of s, not the entire
+Galois closure.
+
+If p>n then 1−r²=1/C is a unit. The roots r,U and ζ belong locally
+to an unramified extension by simple-root lifting, since p>3 and
+1±r are units. In an integral coordinate chart take c=d=0, using
+a coordinate flag. If p≤n let e=v_p(N). Put j=0 if p|B, j=1 if p|C;
+take z=r or 1/r respectively. Then
+   v(z)=e/2,    U³−(−1)^j=2(−1)^j z/(1−z).
+For p≠3, the cube roots ω of (−1)^j reduce distinctly, and U is
+at distance of valuation e/2+v_p(2) from one such ω. The matrix of
+the projective transformation has determinant ζ−ζ², a unit here.
+Hence the contact v(s) with this flag equals e/2+v_p(2). Indeed the
+determinant of the two primitive rows has this valuation, so in any
+unimodular completion the α-coefficient is a unit.
+
+For p≥5 the local field of s lies in Q_p(r,U,ζ), formed by adjoining
+a square root, a cube root of a unit and a root of unity. This is tame:
+adjoin ζ first, r of degree ≤2, then use simple-root lifting for U.
+For e≥2 use t=e/2−1 in (2) by (4). For e=1 use c=1/2,d=−1/2.
+At p=2 we have [Q_2(r,U,ζ):Q_2]≤12, so v_2(E_0)≤3 and (4)
+allows t=e/2−3. At p=3 each pair of ω's differs at valuation 1/2.
+Since Σ_ω v(U−ω)=e/2>3/2, some distance has valuation >1/2,
+the other two 1/2, and the largest valuation is e/2−1.
+In the row at U or this ω, entries have minimum valuation between
+0 and 1/2 since the second entry minus ζ² times the first is ζ−ζ².
+The raw determinant has valuation 1/2+e/2−1; after making both rows
+primitive the contact is therefore ≥e/2−3/2. Again the field degree
+is ≤12 so v_3(E_0)≤2, and (4) allows t=e/2−9/2. Both special t
+are positive in our range. This argument uses neither the order-four
+rates nor the joint small-prime slot estimates in [B].
+
+IV. Summation. Average (1) over the two orderings. At each p the index j
+is switched, and the same bounds hold at every v above p; Σ_{v|p} n_v=1.
+Per log p the lower bound is g e/2 minus at most
+   .366 for e=1,     .232 for e≥2 with p>3,
+   3g for p=2,       (9/2)g for p=3.
+Here .366=.25+g/2. Simple factors are exactly n/2<p≤n.
+Write θ(x)=Σ_{p≤x}log p. Since log N=2H+log(1−1/Y)≥2H−log2,
+   (g−1/6) H ≤ g θ(n)+.134[θ(n)−θ(n/2)]+10.                     (5)
+Indeed the spare 10 covers 1+(g/2)log2+2g log2+(7/2)g log3.
+
+Use θ(n)≤2n log2 and θ(n)−θ(n/2)≤n log2+log n. For the latter, all
+these primes except possibly (n+1)/2 divide the central binomial
+coefficient. For the first induct on n: even n=2r uses this coefficient
+with no exception; odd n=2r+1 has θ(n)−θ(r+1)≤log binom(2r+1,r)
+≤2r log2 since the two central coefficients are equal.
+Now H≥(n/2)(log n−1)−log2 by integration of log x. Consequently
+   ((g−1/6)/2)(log n−1) ≤ .598 log 2 + (.134 log n+11)/n.
+At n=10^6 the left exceeds .418 and the right is below .416;
+the left increases and right decreases thereafter. This rules out
+every n≥10^6, without any condition on the prime factors of m.
+
+V. Finite check. Run python3 verify.py, using only the standard library.
+Initialize all 0≤n<10^6. For each of 22 moduli >10^6 retain only those
+for which (n!+1) mod q is in the directly tabulated list of squares,
+including zero. No primality assumption is needed. The survivors
+4,5,7 have respective square roots 5,11,71 by direct arithmetic.
+The exact rational checks cover (3) and the displayed numerical endpoint
+bounds in (5). No RH or previous exhaustive search is used.

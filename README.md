@@ -1,5 +1,7 @@
 # Brocard–Ramanujan · Erdős #398
 
+[**Research note (PDF, 2 pages)**](notes/erdos-398.pdf) · [LaTeX source](notes/erdos-398.tex) · [BibTeX bibliography](notes/erdos-398.bib)
+
 **Private research checkpoint, 15 December 2026.** This Lean 4.34.1 development classifies the natural numbers `n` for which `n! + 1` is a square. It is not a publication or priority claim.
 
 ```lean

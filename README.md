@@ -11,7 +11,7 @@ erdos_398_set : {n | IsSquare (n.factorial + 1)} = {4, 5, 7}
 Erdos398.erdos_398 : {n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}
 ```
 
-The first three declarations in [Erdos398Pure.lean](lean/Erdos398Pure.lean) report exactly `[propext, Classical.choice, Quot.sound]`, with no extra theorem hypothesis, `sorryAx` or compiler-trusted finite decision; see the [printed axiom report](lean/axioms.txt) recorded at revision `15f52f31`. The short wrapper [Erdos398Statement.lean](lean/Erdos398Statement.lean) restates `erdos_398` under the exact signature of `google-deepmind/formal-conjectures` (added after `15f52f31`, awaiting a fresh Lean replay on this branch).
+All four declarations in [Erdos398Pure.lean](lean/Erdos398Pure.lean) and [Erdos398Statement.lean](lean/Erdos398Statement.lean) report exactly `[propext, Classical.choice, Quot.sound]`, with no extra theorem hypothesis, `sorryAx` or compiler-trusted finite decision. A fresh replay of all 860 modules at revision [`72a35d0`](https://github.com/Tariolle/brocard-ramanujan/commit/72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf) included the wrapper with the exact `google-deepmind/formal-conjectures` signature. Its type and axioms are recorded in [the replay output](lean/axioms.txt).
 
 ## Argument and trust
 

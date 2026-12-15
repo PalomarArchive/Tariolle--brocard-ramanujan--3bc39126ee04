@@ -48,3 +48,8 @@ brocard_global : Global Shape.Local
 erdos_398 : ∀ (n : ℕ), (∃ m, n.factorial + 1 = m ^ 2) ↔ n = 4 ∨ n = 5 ∨ n = 7
 erdos_398_isSquare : ∀ (n : ℕ), IsSquare (n.factorial + 1) ↔ n = 4 ∨ n = 5 ∨ n = 7
 erdos_398_set : {n | IsSquare (n.factorial + 1)} = {4, 5, 7}
+
+## Erdos398Statement.lean
+# Fresh 860-module replay of 72a35d0473368e01b87cd0dd2b2bf1409cc1ddaf (Lean 4.34.1; pinned Mathlib cache)
+'Erdos398.erdos_398' depends on axioms: [propext, Classical.choice, Quot.sound]
+erdos_398 : {n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}

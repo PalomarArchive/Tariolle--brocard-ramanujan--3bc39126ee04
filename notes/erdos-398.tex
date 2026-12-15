@@ -676,38 +676,35 @@ Certificate chain & \code{lean/BrocardKernel/Certificate.lean} & \code{BrocardKe
 Soundness & \code{lean/KernelSound.lean} & \code{BrocardKernel.Cert.sound} & \(\mathcal A\) \\
 Finite exclusion & \code{lean/KernelSmall.lean} & \code{BrocardKernel.finite} & \(\mathcal A\) \\
 Theorem~\ref{thm:main} & \code{lean/Erdos398Pure.lean} & \code{erdos_398} & \(\mathcal A\) \\
-Formal Conjectures & \code{lean/Erdos398Statement.lean} & \code{Erdos398.erdos_398} & \(\mathcal A^\dagger\) \\
+Formal Conjectures & \code{lean/Erdos398Statement.lean} & \code{Erdos398.erdos_398} & \(\mathcal A\) \\
 \bottomrule
 \end{tabular}
-\par\smallskip
-\begin{minipage}{0.92\linewidth}\scriptsize
-\(^\dagger\)Wrapper module added on top of revision \code{15f52f31} and
-included in \code{lean/replay.py}; its axiom output is not yet recorded
-in \code{lean/axioms.txt}, as it reduces directly to \code{erdos_398}.
-\end{minipage}
 \end{table}
 
 \subsection*{Trusted computing base and checks}
-In \code{lean/Erdos398Pure.lean}, every final declaration reports only
-the standard axioms \(\mathcal A\) under \texttt{\#print axioms}
+All four final declarations report only the standard axioms \(\mathcal A\) under \texttt{\#print axioms}
 (recorded in \code{lean/axioms.txt}), with no \code{sorry}, no
 \code{native_decide} and no extra number-theoretic hypothesis. Using
 \code{decide +kernel} avoids trusting Lean's compiler pipeline (unlike
 \code{native_decide}), while still relying on Lean's kernel and its
 GMP-backed natural-number arithmetic.
 
-A clean rebuild at revision \code{15f52f31} under Lean~4.34.1 and the
-pinned Mathlib cache~\cite{demoura-ullrich,mathlib-paper} compiled all
-\(859\) modules through \code{Erdos398Pure}: \(806\) pinned modules
-from OpenAI, \(43\) generated certificate modules and \(10\) application
-modules. A separate run of \verb|leanchecker --fresh -v Erdos398Pure|
-succeeded using the same Lean~4.34.1 kernel; this rechecks the exported
-declarations in a fresh environment, but is not a second independent
-kernel implementation (such as \code{lean4lean} or \code{nanoda}). The
-\(10\) proof modules through \code{Erdos398Pure.lean} are unchanged from
-revision \code{15f52f31}; adding the short wrapper module
-\code{lean/Erdos398Statement.lean} brings a full repository replay to
-\(860\) modules (awaiting a fresh Lean rebuild on this branch).
+A fresh replay at revision \code{72a35d0} under Lean~4.34.1
+used the pinned Mathlib cache~\cite{demoura-ullrich,mathlib-paper}.
+It compiled all \(860\) modules, including \code{Erdos398Statement}:
+\(806\) pinned OpenAI modules, \(43\) generated certificate modules and
+\(11\) application modules.
+
+\begin{samepage}
+The earlier clean build at revision \code{15f52f31} compiled \(859\)
+modules through \code{Erdos398Pure}. The separate run of
+\verb|leanchecker --fresh -v Erdos398Pure| succeeded with the same
+Lean~4.34.1 kernel. It rechecked the exported declarations in a fresh
+environment, not with a second implementation such as \code{lean4lean}
+or \code{nanoda}. The new wrapper was checked by the full replay;
+it was not a target of that \code{leanchecker} run.
+\par
+\end{samepage}
 
 \subsection*{Reproduction}
 Table~\ref{tab:pins} lists the upstream revisions pinned for
@@ -770,7 +767,7 @@ does not depend on those notes.
 Florent Tariolle selected the problem and set the goal of an exact
 classification. He pointed the agents to OpenAI's \(abc\)
 proof~\cite{openai-abc}, which yielded finiteness but no practical cutoff.
-When the Pell-case approach stalled, he redirected the search. Noticing
+After the initial approaches stalled, he redirected the search. Noticing
 a similarity between the equation in OpenAI's Beal preprint~\cite{beal}
 and Brocard's equation, he flagged the preprint as a new lead.
 GPT-6.3 Astra agents found how to apply the spectral inequality to

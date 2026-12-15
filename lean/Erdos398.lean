@@ -17,3 +17,6 @@ theorem erdos_398_isSquare (n : ℕ) :
 #print axioms erdos_398
 #print axioms erdos_398_isSquare
 
+
+#check @erdos_398
+#check @erdos_398_isSquare

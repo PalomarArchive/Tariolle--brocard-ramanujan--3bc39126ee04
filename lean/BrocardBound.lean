@@ -25,3 +25,6 @@ theorem brocard_iff_of_small (hs : Small) (n : ℕ) :
 #print axioms brocard_bound
 #print axioms brocard_iff_of_small
 
+
+#check @brocard_bound
+#check @brocard_global

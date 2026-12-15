@@ -9,13 +9,16 @@ from pathlib import Path
 p=argparse.ArgumentParser(description=__doc__)
 p.add_argument('oai',type=Path);p.add_argument('mathlib',type=Path)
 p.add_argument('--jobs',type=int,default=3);p.add_argument('--full',action='store_true')
+p.add_argument('--skip-sieve',action='store_true',help="No native_decide; replay the large bound only.")
 p.add_argument('--print-mathlib-roots',action='store_true')
 arg=p.parse_args()
 here=Path(__file__).absolute().parent
 proof=['LowJets','HeightBridge','PrimeBook','LargeReduce','BrocardEndpoint','Conditional']
+if not arg.skip_sieve:proof.extend(['BrocardSmall','FiniteLink','FiniteScope'])
 if arg.full:
     if not (here/'BrocardBound.lean').exists():raise SystemExit('Conditional checkpoint only; no full top-level attachment in this ZIP.')
     proof.append('BrocardBound')
+    if not arg.skip_sieve:proof.append('Erdos398')
 pins={path:oid for oid,path in (line.split() for line in (here/'oai-blobs.txt').read_text().splitlines())}
 def gitblob(data):return hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
 ml=arg.mathlib.resolve()
@@ -49,7 +52,7 @@ with tempfile.TemporaryDirectory(prefix='brocard398-') as tmp:
         fn=m.replace('.','/')
         x=subprocess.run(['lean','-j2','-DautoImplicit=false','-o',fn+'.olean',fn+'.lean'],
              cwd=root,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
-        if x.returncode or 'sorryAx' in x.stdout:
+        if x.returncode or 'sorryAx' in x.stdout or ('_native.native_decide' in x.stdout and arg.skip_sieve):
             print(m,x.stdout,flush=True);raise RuntimeError('Lean failure: '+m)
         if m in proof:print(x.stdout,flush=True)
     with cf.ThreadPoolExecutor(arg.jobs) as pool:

@@ -1,0 +1,56 @@
+name = "Brocard398"
+version = "0.1.0"
+defaultTargets = ["Challenge", "Solution"]
+moreLeanArgs = ["-s65536"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.36.0"
+
+[[lean_lib]]
+name = "OAI"
+globs = ["OAI.+"]
+
+[[lean_lib]]
+name = "BrocardKernel"
+globs = ["BrocardKernel.+"]
+
+[[lean_lib]]
+name = "LowJets"
+
+[[lean_lib]]
+name = "HeightBridge"
+
+[[lean_lib]]
+name = "PrimeBook"
+
+[[lean_lib]]
+name = "LargeReduce"
+
+[[lean_lib]]
+name = "BrocardEndpoint"
+
+[[lean_lib]]
+name = "Conditional"
+
+[[lean_lib]]
+name = "KernelSound"
+
+[[lean_lib]]
+name = "KernelSmall"
+
+[[lean_lib]]
+name = "BrocardBound"
+
+[[lean_lib]]
+name = "Erdos398Pure"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

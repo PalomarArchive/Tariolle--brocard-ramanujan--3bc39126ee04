@@ -1,0 +1,126 @@
+version: "v0.4"
+project:
+  name: "A Lean Proof of the Brocard–Ramanujan Conjecture (Erdős #398)"
+  description: >-
+    The only natural numbers n for which n! + 1 is a square are 4, 5 and 7.
+    For n at least 8, a hypothetical square m² gives consecutive factors
+    (m−1)/2 and (m+1)/2 of n!/4. Applying a spectral inequality in both
+    orientations gives n < 1,000,000. A kernel-checked modular certificate
+    excludes every remaining n from 8 through 999,999. The small cases
+    complete the classification, including zero.
+  authors: ["Florent Tariolle"]
+  responsible_maintainers: ["Florent Tariolle"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11D61", "11Y50", "68V20"]
+sources:
+  - title: "A Lean Proof of the Brocard–Ramanujan Conjecture"
+    authors: ["Florent Tariolle"]
+    type: "paper"
+    location: "https://github.com/Tariolle/brocard-ramanujan/blob/491225cf9fd8034e25cce18759c22d0337097cbb/notes/erdos-398.pdf"
+    relationship: "formalizes"
+    note: >-
+      The accompanying note records the argument developed in Lean. This
+      project repackages the original formalization, not an independent proof.
+      No chronological priority, third-party endorsement or peer review is asserted.
+  - title: "Erdős Problem #398"
+    type: "other"
+    location: "https://www.erdosproblems.com/398"
+    relationship: "background"
+    note: "The question, not a proof."
+  - title: "Beal's conjecture and primes of order three"
+    authors: ["OpenAI"]
+    type: "paper"
+    location: "https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/Beals-conjecture-and-primes-of-order-three-December-14-2026"
+    relationship: "background"
+    note: "Led to the formal spectral inequality. The proof does not apply the statement of Beal's conjecture."
+related_formalizations:
+  - id: "https://github.com/Tariolle/brocard-ramanujan/tree/491225cf9fd8034e25cce18759c22d0337097cbb/lean"
+    relationship: "adapts"
+    note: >-
+      Source proof using Lean 4.34.1. Here the certificate is materialized,
+      the modules are exported through Lake and the build is ported to
+      Lean v4.36.0 with Mathlib v4.36.0.
+  - id: "https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean"
+    relationship: "builds-on"
+    note: >-
+      Spectral.inequality and the cyclic local bridge. LowJets and HeightBridge
+      adapt DegreeSixBound to low multiplicities and the primes 2 and 3.
+      OpenAI credits its upstream results to an internal model. For Lean
+      v4.36.0, 43 upstream files carry proof and import updates only; the
+      full diff is provenance/oai-port-v4.36.0.patch.
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/24fc04406e4499e8d972cea132361e7fa540a082/FormalConjectures/ErdosProblems/398.lean"
+    relationship: "other"
+    note: "Source of the formal statement; no proof imported from this project."
+status:
+  scope: "Exact unconditional equality of sets of natural numbers. The proof has no upper bound hypothesis."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: "agent"
+      models: ["GPT-6.3 Astra"]
+      framework: "OpenAI ChatGPT and Codex"
+      tool_setup: >-
+        Collaborating agents developed the Brocard argument, implemented the
+        Lean proof and prepared the exposition. Python generates modular
+        witnesses; Lean checks each certificate segment with decide +kernel.
+      cost:
+        wall_time: "Several days of research; aggregate inference time not tracked"
+        spend_usd: "not tracked"
+        hardware: "Cloud and local computers"
+      prompting_notes: >-
+        Florent Tariolle selected the exact classification, suggested OpenAI's
+        abc work and then redirected the search to the Beal preprint.
+        The agents identified the spectral application and formalized it.
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code"
+      tool_setup: >-
+        Ported the existing formalization from Lean 4.34.1 to Lean v4.36.0
+        and Mathlib v4.36.0 with proof and import updates to 43 upstream
+        OAI files, added the licence and notice files, and ran the build,
+        axiom check and Comparator preflight. The mathematical argument and
+        the theorem statement were not changed.
+      cost:
+        wall_time: "One working session; not tracked precisely"
+        spend_usd: "not tracked"
+        hardware: "Local computer with WSL2 Ubuntu"
+      prompting_notes: >-
+        Florent Tariolle requested the port to a Palomar-supported
+        toolchain, approved Apache-2.0 for the original proof code and
+        required an unchanged statement, no added hypotheses and only the
+        standard axioms.
+  spend_usd: "not tracked"
+  notes: >-
+    The earlier abc approach did not supply the practical cutoff and the
+    final argument does not invoke the effective abc theorem. The upstream
+    OpenAI formalization is distinct from the project-specific agents.
+fidelity:
+  divergences: >-
+    No change in the mathematical statement. The proof uses the formalized
+    spectral inequality, not the paper-only alternative estimates in the notes.
+    The sole intentional sorry is in the separate statement file Challenge.lean.
+    The Lean v4.36.0 port changes proofs and imports only.
+review:
+  status: "agent-reviewed"
+  reviewers: []
+  notes: >-
+    The original Lean 4.34.1 proof was rebuilt and the axiom list inspected.
+    The port was rebuilt from a clean checkout on Lean v4.36.0 with Mathlib
+    v4.36.0; the axiom report for Erdos398.erdos_398 lists only propext,
+    Classical.choice and Quot.sound. The Palomar template Comparator
+    preflight, with the nanoda and con-ron kernels, passed locally. The
+    declaration is compared with the Formal Conjectures set formulation.
+    This is not human peer review.
+alignment:
+  namespace: "Erdos398"
+  statements:
+    - source: "Erdős Problem #398"
+      lean: "Erdos398.erdos_398"
+      module: "Solution"
+      status: "Proved on Lean v4.36.0 with Mathlib v4.36.0"
+      note: "Natural-number witness and index, no cutoff in the theorem statement."
+acknowledgements: "OpenAI Math, Google DeepMind Formal Conjectures, the Lean and Mathlib communities."

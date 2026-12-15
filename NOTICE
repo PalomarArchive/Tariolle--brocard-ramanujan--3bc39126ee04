@@ -1,0 +1,51 @@
+A Lean Proof of the Brocard–Ramanujan Conjecture (Erdős #398)
+Copyright 2026 Florent Tariolle
+
+The original proof code in this repository is licensed under the Apache
+License, Version 2.0 (see LICENSE). It was developed with AI agents; see
+README.md and the automation section of formalization.yaml.
+
+This repository also contains the third-party material described below.
+Each part keeps its own copyright and licence notices.
+
+OAI/
+  The OAI/ tree is the 806-file transitive source subset of
+  https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean
+  licensed under the Apache License, Version 2.0. A copy of that licence
+  is in provenance/OpenAI-Math-Apache-2.0.txt, and the upstream Git blob
+  hashes are recorded in provenance/oai-blobs.txt. Copyright and licence
+  headers in these files, including those that credit Mathlib
+  contributors, are kept unchanged.
+
+  43 of these files were changed for this repository, with proof and
+  import updates only, so that they build with Lean v4.36.0 and Mathlib
+  v4.36.0. Each changed file says so in a comment before its `module`
+  line. The complete diff is provenance/oai-port-v4.36.0.patch, and
+  provenance/check_oai_port.py checks that reversing it restores the
+  recorded upstream blobs.
+
+LowJets.lean, HeightBridge.lean
+  These files adapt the local and global degree-six arguments of
+  OAI/NumberTheory/Beal/Cyclic/DegreeSixBound.lean. They use signed
+  consecutive integers, allow low valuations including one, two and
+  three, modify the local gain and the treatment of primes 2 and 3, and
+  use the resulting terms in the global inequality.
+
+Challenge.lean, Solution.lean
+  The statement of Erdos398.erdos_398 is taken unchanged from
+  FormalConjectures/ErdosProblems/398.lean in
+  https://github.com/google-deepmind/formal-conjectures at commit
+  24fc04406e4499e8d972cea132361e7fa540a082.
+  Copyright 2025 The Formal Conjectures Authors. Licensed under the
+  Apache License, Version 2.0. The changes are listed in each file.
+
+Lake dependencies
+  Mathlib and the other packages pinned in lake-manifest.json are fetched
+  at build time. They are not part of this repository and remain under
+  their own licences.
+
+Paper
+  The accompanying paper (notes/erdos-398.tex and notes/erdos-398.pdf at
+  https://github.com/Tariolle/brocard-ramanujan/tree/491225cf9fd8034e25cce18759c22d0337097cbb)
+  is not included in this tree and is not covered by LICENSE or this
+  notice.

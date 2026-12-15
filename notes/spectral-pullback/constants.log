@@ -1,5 +1,0 @@
-mean rate 80207/800000 gap 40621/2400000
-loss ceilings by order 1, 2, 3, 4+: [Fraction(3042691, 10400000), Fraction(80207, 400000), Fraction(70329, 800000), Fraction(10963, 200000)]
-central binomial coefficient 421/1000
-linear margin conservative 187403/25000000
-PASS

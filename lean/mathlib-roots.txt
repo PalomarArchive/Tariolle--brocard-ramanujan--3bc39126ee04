@@ -157,6 +157,7 @@ Mathlib.Data.Nat.Choose.Dvd
 Mathlib.Data.Nat.Choose.Factorization
 Mathlib.Data.Nat.Choose.Multinomial
 Mathlib.Data.Nat.Choose.Vandermonde
+Mathlib.Data.Nat.Factorial.Basic
 Mathlib.Data.Nat.Factorization.Basic
 Mathlib.Data.Nat.GCD.Basic
 Mathlib.Data.Nat.Log
@@ -169,6 +170,7 @@ Mathlib.Data.Set.PowersetCard
 Mathlib.Data.Sym.Card
 Mathlib.Data.ZMod.Basic
 Mathlib.FieldTheory.AlgebraicClosure
+Mathlib.FieldTheory.Finite.Basic
 Mathlib.FieldTheory.Galois.GaloisClosure
 Mathlib.FieldTheory.Galois.Infinite
 Mathlib.FieldTheory.Galois.Profinite

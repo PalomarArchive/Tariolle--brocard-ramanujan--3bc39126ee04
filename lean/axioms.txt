@@ -20,33 +20,6 @@
 'brocard_bound_of_global' depends on axioms: [propext, Classical.choice, Quot.sound]
 'brocard_iff_of_global_small' depends on axioms: [propext, Classical.choice, Quot.sound]
 
-## BrocardSmall.lean
-'Brocard.sieve_sound' depends on axioms: [propext, Quot.sound]
-'Brocard.survivors_eq' depends on axioms: [survivors_eq._native.native_decide.ax_1_1]
-'Brocard.brocard' depends on axioms: [propext, Quot.sound, survivors_eq._native.native_decide.ax_1_1]
-
-## FiniteLink.lean
-'brocard_factorial' does not depend on any axioms
-'brocard_small' depends on axioms: [propext, Quot.sound, Brocard.survivors_eq._native.native_decide.ax_1_1]
-'brocard_iff_of_global' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- Brocard.survivors_eq._native.native_decide.ax_1_1]
-
-## FiniteScope.lean
-brocard_bound_of_global : OAI.NumberTheory.Beal.Cyclic.Global OAI.NumberTheory.Beal.Cyclic.Shape.Local →
-  ∀ {n m : ℕ}, n.factorial + 1 = m ^ 2 → n < 1000000
-@brocard_small : OAI.NumberTheory.Beal.Cyclic.Brocard.Small
-brocard_iff_of_global : OAI.NumberTheory.Beal.Cyclic.Global OAI.NumberTheory.Beal.Cyclic.Shape.Local →
-  ∀ (n : ℕ), (∃ m, n.factorial + 1 = m ^ 2) ↔ n = 4 ∨ n = 5 ∨ n = 7
-def OAI.NumberTheory.Beal.Cyclic.Brocard.Small : Prop :=
-∀ {n m : ℕ}, n < 1000000 → n.factorial + 1 = m ^ 2 → n = 4 ∨ n = 5 ∨ n = 7
-axiom Brocard.survivors_eq._native.native_decide.ax_1_1 : decide
-    (Brocard.survivors 1000000 Brocard.primes = [4, 5, 7]) =
-  true
-theorem Brocard.survivors_eq : Brocard.survivors 1000000 Brocard.primes = [4, 5, 7] :=
-of_decide_eq_true Brocard.survivors_eq._native.native_decide.ax_1_1
-
 ## BrocardBound.lean
 'OAI.NumberTheory.Beal.Spectral.inequality' depends on axioms: [propext, Classical.choice, Quot.sound]
 'brocard_global' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -55,17 +28,23 @@ of_decide_eq_true Brocard.survivors_eq._native.native_decide.ax_1_1
 @brocard_bound : ∀ {n m : ℕ}, n.factorial + 1 = m ^ 2 → n < 1000000
 brocard_global : Global Shape.Local
 
-## Erdos398.lean
+## KernelSound.lean
+'_private.KernelSound.0.BrocardKernel.checked' does not depend on any axioms
+'BrocardKernel.Cert.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+## KernelSmall.lean
+'_private.KernelSmall.0.BrocardKernel.early' depends on axioms: [propext]
+'BrocardKernel.complete' does not depend on any axioms
+'BrocardKernel.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+@finite : ∀ {n m : ℕ}, n < 1000000 → n.factorial + 1 = m ^ 2 → n = 4 ∨ n = 5 ∨ n = 7
+
+## Erdos398Pure.lean
 'brocard_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Brocard.sieve_sound' depends on axioms: [propext, Quot.sound]
-'Brocard.survivors_eq' depends on axioms: [Brocard.survivors_eq._native.native_decide.ax_1_1]
-'erdos_398' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- Brocard.survivors_eq._native.native_decide.ax_1_1]
-'erdos_398_isSquare' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- Brocard.survivors_eq._native.native_decide.ax_1_1]
+'BrocardKernel.complete' does not depend on any axioms
+'BrocardKernel.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'erdos_398' depends on axioms: [propext, Classical.choice, Quot.sound]
+'erdos_398_isSquare' depends on axioms: [propext, Classical.choice, Quot.sound]
+'erdos_398_set' depends on axioms: [propext, Classical.choice, Quot.sound]
 erdos_398 : ∀ (n : ℕ), (∃ m, n.factorial + 1 = m ^ 2) ↔ n = 4 ∨ n = 5 ∨ n = 7
 erdos_398_isSquare : ∀ (n : ℕ), IsSquare (n.factorial + 1) ↔ n = 4 ∨ n = 5 ∨ n = 7
+erdos_398_set : {n | IsSquare (n.factorial + 1)} = {4, 5, 7}

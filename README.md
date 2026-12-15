@@ -1,28 +1,33 @@
 # Brocard–Ramanujan · Erdős #398
 
-**Private research checkpoint, 15 December 2026.** The following statements compiled in Lean 4.34.1, with the trust boundary described below. This is not a publication or priority claim.
+**Private research checkpoint, 15 December 2026.** This Lean 4.34.1 development classifies the natural numbers `n` for which `n! + 1` is a square. It is not a publication or priority claim.
 
 ```lean
 erdos_398 : ∀ (n : ℕ), (∃ m, n.factorial + 1 = m ^ 2) ↔ n = 4 ∨ n = 5 ∨ n = 7
 erdos_398_isSquare : ∀ (n : ℕ), IsSquare (n.factorial + 1) ↔ n = 4 ∨ n = 5 ∨ n = 7
+erdos_398_set : {n | IsSquare (n.factorial + 1)} = {4, 5, 7}
 ```
 
-## Verification and trust
+All three final declarations in [Erdos398Pure.lean](lean/Erdos398Pure.lean) report exactly `[propext, Classical.choice, Quot.sound]`. They have no extra theorem hypothesis, `sorryAx` or compiler-trusted finite decision. See the [printed axiom report](lean/axioms.txt).
 
-- **Large case.** [BrocardBound.lean](lean/BrocardBound.lean) supplies the global inequality used in [Conditional.lean](lean/Conditional.lean). It proves `brocard_bound : ∀ {n m : ℕ}, n.factorial + 1 = m ^ 2 → n < 1000000`. The spectral input, global bridge and this bound report only `propext`, `Classical.choice` and `Quot.sound`.
-- **Finite case.** [BrocardSmall.lean](lean/BrocardSmall.lean) covers every `0 ≤ n < 1,000,000`. The sieve soundness argument uses ordinary proofs. **The survivor equality uses `native_decide`**, trusting the Lean compiler for a single computation. The [original Lean 4.19.0 source](lean/original/Brocard.lean) is retained unchanged. [FiniteLink.lean](lean/FiniteLink.lean) identifies the custom factorial with Mathlib's.
-- **Composition.** [Erdos398.lean](lean/Erdos398.lean) combines the two without a remaining explicit spectral hypothesis. Both final [axiom reports](lean/axioms.txt) include the additional `Brocard.survivors_eq._native.native_decide.ax_1_1`, for the finite computation. This is **not** a kernel-only verification with just the three standard axioms. The independent Python and C++ runs below do not remove that dependency.
+## Argument and trust
+
+1. **Large case.** [BrocardBound.lean](lean/BrocardBound.lean) discharges the global hypothesis in [Conditional.lean](lean/Conditional.lean) via the pinned OpenAI Math Lean spectral inequality. The signed consecutive factors of `n!/4`, the local estimates in both orientations, the prime sums and the [numerical cutoff](lean/BrocardEndpoint.lean) give
+   `brocard_bound : ∀ {n m : ℕ}, n.factorial + 1 = m ^ 2 → n < 1000000`.
+2. **Finite case.** For each `8 ≤ n < 1000000`, a certificate digit selects a prime `p ≡ 3 mod 4` and a nonzero residue `a` with `n! + 1 + a² ≡ 0 mod p`. A square would make `−1` a square modulo `p`. [KernelSound.lean](lean/KernelSound.lean) proves this argument and the correctness of segment joins. [KernelSmall.lean](lean/KernelSmall.lean) covers the remaining indices below 8 and proves the finite exclusion. Lean reduces every certificate chunk with `decide +kernel`; `BrocardKernel.complete` reports **no axioms**. The generator is not trusted to establish any mathematical assertion.
+3. **Replacement.** The previous [native checkpoint](https://github.com/Tariolle/brocard-ramanujan/tree/d7b08e3d5ff536f5f39830d547b6eab9cd64aef4), including the [original finite sieve](https://github.com/Tariolle/brocard-ramanujan/blob/d7b08e3d5ff536f5f39830d547b6eab9cd64aef4/lean/original/Brocard.lean), remains in Git history. It required one `native_decide` axiom, and is not imported by the current development.
 
 ## Reproduce
 
-Use Python 3.10+ and the pinned [OpenAI Math source](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612) and Lean 4.34.1 (commit `5045d0056413266e57c625dcd7c365b10e377c52`). The [blob list](lean/oai-blobs.txt) pins the 806 upstream Lean source files compiled in this graph. The [replay script](lean/replay.py) checks the required blobs and writes only to a temporary directory. Give it a Mathlib checkout with its normal package and build caches prepared, e.g. via `lake exe cache get`.
+Use Python 3.10+ and the pinned [OpenAI Math source](https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean), [Mathlib](https://github.com/leanprover-community/mathlib4/tree/d13f23b723b8a846827a245b89c10fc7d3f11612) and Lean 4.34.1 (commit `5045d0056413266e57c625dcd7c365b10e377c52`). Set `OAI_LEAN` to the upstream `lean` directory and `MATHLIB` to the Mathlib root. Prepare the usual Mathlib and dependency cache first, for example with `lake exe cache get` in the pinned Mathlib checkout.
 
 ```sh
-# Set OAI_LEAN to openai/math's lean directory and MATHLIB to the Mathlib root.
-python3 lean/replay.py "$OAI_LEAN" "$MATHLIB" --full
+python3 lean/replay.py "$OAI_LEAN" "$MATHLIB" --full --jobs=3
 ```
 
-Use `--full --skip-sieve` to rebuild only the large bound, without the native input. Without `--full`, the script checks the smaller conditional interface and, by default, the finite link. [FiniteScope.lean](lean/FiniteScope.lean) prints the exact additional axiom. Inspect the printed theorem statements and axioms. The build used cached Mathlib modules, not an independent kernel implementation. No downloaded build outputs or caches are tracked here.
+[Replay](lean/replay.py) checks the [806 upstream Git blobs](lean/oai-blobs.txt), regenerates the certificate with [make_certificate.py](lean/make_certificate.py), checks [all 43 generated file hashes](lean/certificate-sha256.txt) and builds in a temporary directory. The [base](lean/BrocardKernel/Base.lean) and [join](lean/BrocardKernel/Certificate.lean) files are included for inspection; the 41 numbered data files are generated on demand. A full replay compiles 859 modules including 10 application modules. Use `--full --skip-sieve` for the large bound alone or `--finite-only` for the finite theorem. Omitting `--full` does **not** check the final attachment.
+
+Inspect the printed theorem statements and axioms. The verification used cached Mathlib modules, not a second independent kernel implementation. No downloaded build outputs or caches are tracked here.
 
 ## Mathematical notes and separate finite checks
 

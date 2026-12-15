@@ -8,9 +8,10 @@
 erdos_398 : ∀ (n : ℕ), (∃ m, n.factorial + 1 = m ^ 2) ↔ n = 4 ∨ n = 5 ∨ n = 7
 erdos_398_isSquare : ∀ (n : ℕ), IsSquare (n.factorial + 1) ↔ n = 4 ∨ n = 5 ∨ n = 7
 erdos_398_set : {n | IsSquare (n.factorial + 1)} = {4, 5, 7}
+Erdos398.erdos_398 : {n | ∃ m, n ! + 1 = m ^ 2} = {4, 5, 7}
 ```
 
-All three final declarations in [Erdos398Pure.lean](lean/Erdos398Pure.lean) report exactly `[propext, Classical.choice, Quot.sound]`. They have no extra theorem hypothesis, `sorryAx` or compiler-trusted finite decision. See the [printed axiom report](lean/axioms.txt).
+The first three declarations in [Erdos398Pure.lean](lean/Erdos398Pure.lean) report exactly `[propext, Classical.choice, Quot.sound]`, with no extra theorem hypothesis, `sorryAx` or compiler-trusted finite decision; see the [printed axiom report](lean/axioms.txt) recorded at revision `15f52f31`. The short wrapper [Erdos398Statement.lean](lean/Erdos398Statement.lean) restates `erdos_398` under the exact signature of `google-deepmind/formal-conjectures` (added after `15f52f31`, awaiting a fresh Lean replay on this branch).
 
 ## Argument and trust
 
@@ -27,9 +28,9 @@ Use Python 3.10+ and the pinned [OpenAI Math source](https://github.com/openai/m
 python3 lean/replay.py "$OAI_LEAN" "$MATHLIB" --full --jobs=3
 ```
 
-[Replay](lean/replay.py) checks the [806 upstream Git blobs](lean/oai-blobs.txt), regenerates the certificate with [make_certificate.py](lean/make_certificate.py), checks [all 43 generated file hashes](lean/certificate-sha256.txt) and builds in a temporary directory. The [base](lean/BrocardKernel/Base.lean) and [join](lean/BrocardKernel/Certificate.lean) files are included for inspection; the 41 numbered data files are generated on demand. A full replay compiles 859 modules including 10 application modules. Use `--full --skip-sieve` for the large bound alone or `--finite-only` for the finite theorem. Omitting `--full` does **not** check the final attachment.
+[Replay](lean/replay.py) checks the Lean version/commit and the [806 upstream Git blobs](lean/oai-blobs.txt), regenerates the certificate with LF line endings via [make_certificate.py](lean/make_certificate.py), checks [all 43 generated file hashes](lean/certificate-sha256.txt) and builds in a temporary directory. The [base](lean/BrocardKernel/Base.lean) and [join](lean/BrocardKernel/Certificate.lean) files are included for inspection; the 41 numbered data files are generated on demand. A full replay compiles 860 modules including 11 application modules (859 modules up through `Erdos398Pure`). Use `--full --skip-sieve` for the large bound alone or `--finite-only` for the finite theorem. Omitting `--full` does **not** check the final attachment.
 
-Inspect the printed theorem statements and axioms. The verification used cached Mathlib modules, not a second independent kernel implementation. No downloaded build outputs or caches are tracked here.
+Inspect the printed theorem statements and axioms. Note that `replay.py` does not independently verify the user-supplied Mathlib checkout/cache (check `git rev-parse HEAD` against the pinned Mathlib commit first). The verification used cached Mathlib modules, not a second independent kernel implementation. No downloaded build outputs or caches are tracked here.
 
 ## Mathematical notes and separate finite checks
 

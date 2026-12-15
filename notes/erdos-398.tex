@@ -767,9 +767,17 @@ does not depend on those notes.
 
 \clearpage
 \section*{Contributions}
-Florent Tariolle selected the problem, identified OpenAI's Beal
-preprint~\cite{beal} as a lead and directed the work. GPT-6.3 Astra
-developed the Brocard argument and formalized it in Lean. OpenAI
+Florent Tariolle selected the problem and set the goal of an exact
+classification. He pointed the agents to OpenAI's \(abc\)
+proof~\cite{openai-abc}, which yielded finiteness but no practical cutoff.
+When the Pell-case approach stalled, he redirected the search. Noticing
+a similarity between the equation in OpenAI's Beal preprint~\cite{beal}
+and Brocard's equation, he flagged the preprint as a new lead.
+GPT-6.3 Astra agents found how to apply the spectral inequality to
+Brocard and formalized the complete proof in Lean. The final proof does
+not use the \(abc\) argument.
+
+OpenAI
 attributes the underlying spectral theorem and degree-six construction
 to an internal model
 (\oairoot{README.md\#L1-L5}{\code{openai/math}}~\cite{openai-math}).

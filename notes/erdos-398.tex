@@ -9,7 +9,7 @@
 \hypersetup{
   pdftitle={A Lean Proof of the Brocard--Ramanujan Conjecture},
   pdfauthor={Florent Tariolle},
-  pdfsubject={Erd\H{o}s problem 398. Private draft.}}
+  pdfsubject={Erd\H{o}s problem 398. Preprint, v1.}}
 \newtheorem{theorem}{Theorem}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\ind}{\mathbf{1}}
@@ -25,7 +25,7 @@
   \normalsize\scshape\href{https://tariolle.com/}{Florent Tariolle}}
 \title[A Lean proof of the Brocard--Ramanujan conjecture]{\notetitle}
 \author[Florent Tariolle]{\notebyline}
-\date{15 December 2026. Private draft}
+\date{Preprint, v1 (15 December 2026)}
 
 \begin{document}
 \begin{abstract}
@@ -224,11 +224,12 @@ above with \code{replay.py} in place of \code{lean/replay.py}.
 \subsection*{Contributions}
 Florent Tariolle selected the problem, identified OpenAI's Beal
 preprint~\cite{beal} as a lead and directed the work.
-AI agents developed and formalized the Brocard--Ramanujan argument.
+GPT-6.3 Astra was the only AI model used to develop the Brocard argument,
+formalize it in Lean, and draft this note.
 OpenAI attributes the underlying spectral theorem and degree-six
 construction to an internal model~\cite{openai-math}.
-The agents adapted the local estimates to low multiplicities and to the
-primes \(2\) and \(3\). They combined the two orientations and constructed
+The Brocard argument adapts the local estimates to low multiplicities and to the
+primes \(2\) and \(3\). It combines the two orientations and uses
 the finite certificate. This note makes no claim of priority.
 
 \bibliographystyle{amsplain}
